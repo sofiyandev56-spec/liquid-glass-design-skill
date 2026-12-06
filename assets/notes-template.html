@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<!--
+  Liquid Glass study notes: a complete sample (Operating Systems, Unit 2).
+  Copy this file and print.css into one folder, replace the content, then:
+      node <skill-folder>/scripts/html_to_pdf.mjs notes.html notes.pdf --png
+  Themes: <html class="dark"> for night reading, <html class="paper"> to save ink,
+  add "no-answers" to hide the answers to practice questions.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Process Scheduling · Operating Systems Unit 2</title>
+  <link rel="stylesheet" href="print.css" />
+  <style>
+    /* Running footer for this document (margin boxes cannot read var()). */
+    @page { @bottom-left { content: "Operating Systems  ·  Unit 2  ·  Process Scheduling"; } }
+    @page cover { @bottom-left { content: none; } }
+    @page cover-dark { @bottom-left { content: none; } }
+    @page cover-paper { @bottom-left { content: none; } }
+    .algos .card h4 { margin: 0 0 3pt; }
+    .algos .card p { font-size: 9.5pt; line-height: 13.5pt; margin: 0 0 6pt; }
+    .algos .chip { margin: 0 3pt 0 0; }
+  </style>
+</head>
+<body>
+  <div class="wallpaper" aria-hidden="true"></div>
+  <main class="sheet">
+
+    <!-- ============ Cover ============ -->
+    <section class="cover">
+      <div class="app-icon" style="--hue:var(--sys-blue)" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+      </div>
+      <p class="eyebrow" style="--hue:var(--sys-blue)">Operating Systems · Unit 2</p>
+      <h1 class="display">Process<br />Scheduling</h1>
+      <p class="lede">How the operating system decides which ready process gets the CPU next, how to measure whether it decided well, and how to solve the numericals that come in the exam.</p>
+      <div class="chips">
+        <span class="chip glass"><span class="dot" style="--hue:var(--sys-blue)"></span>FCFS</span>
+        <span class="chip glass"><span class="dot" style="--hue:var(--sys-green)"></span>SJF and SRTF</span>
+        <span class="chip glass"><span class="dot" style="--hue:var(--sys-orange)"></span>Priority</span>
+        <span class="chip glass"><span class="dot" style="--hue:var(--sys-purple)"></span>Round Robin</span>
+        <span class="chip glass"><span class="dot" style="--hue:var(--sys-teal)"></span>Multilevel queues</span>
+      </div>
+      <div class="card meta">
+        <div><p class="k">Course</p><p class="v">Operating Systems</p></div>
+        <div><p class="k">Unit</p><p class="v">2 · CPU Scheduling</p></div>
+        <div><p class="k">Reading time</p><p class="v">25 minutes</p></div>
+      </div>
+    </section>
+
+    <!-- ============ Contents ============ -->
+    <h1>Contents</h1>
+    <div class="card">
+      <ol class="toc">
+        <li><span class="tile" style="--hue:var(--sys-blue)">1</span><a class="t" href="#s1">Processes and queues<span class="d">States, the ready queue, and where a process waits</span></a></li>
+        <li><span class="tile" style="--hue:var(--sys-indigo)">2</span><a class="t" href="#s2">Schedulers and the dispatcher<span class="d">Long-, medium- and short-term; dispatch latency</span></a></li>
+        <li><span class="tile" style="--hue:var(--sys-teal)">3</span><a class="t" href="#s3">Scheduling criteria<span class="d">The five measures and the formulas behind them</span></a></li>
+        <li><span class="tile" style="--hue:var(--sys-green)">4</span><a class="t" href="#s4">Scheduling algorithms<span class="d">FCFS, SJF, SRTF, Priority, Round Robin, MLQ, MLFQ</span></a></li>
+        <li><span class="tile" style="--hue:var(--sys-orange)">5</span><a class="t" href="#s5">Worked example<span class="d">Four processes, four algorithms, one table</span></a></li>
+        <li><span class="tile" style="--hue:var(--sys-mint)">6</span><a class="t" href="#s6">Summary<span class="d">What to remember the night before</span></a></li>
+        <li><span class="tile" style="--hue:var(--sys-pink)">7</span><a class="t" href="#s7">Practice questions<span class="d">With marks and short answers</span></a></li>
+      </ol>
+    </div>
+
+    <div class="card k-note tint">
+      <p class="label">How to read these notes</p>
+      <p>Blue cards are definitions, indigo cards are key ideas, green cards are examples, orange cards are traps, purple cards are exam tips, and teal cards hold formulas. Learn the teal cards by heart.</p>
+    </div>
+
+    <!-- ============ 1 ============ -->
+    <h2 id="s1" style="--hue:var(--sys-blue)"><span class="sec">1</span>Processes and queues</h2>
+    <div class="card k-def">
+      <p class="label">Definition</p>
+      <p><b>CPU scheduling</b> is the choice, made by the operating system, of which process in the <b>ready queue</b> runs on the CPU next. It is what makes multiprogramming work: while one process waits for I/O, another uses the CPU.</p>
+    </div>
+    <p>A process moves through five states. Only one process per core can be <i>running</i>; everything that could run but is not sits in the ready queue; everything waiting for I/O or an event sits in a device or wait queue.</p>
+    <figure>
+      <svg viewBox="0 0 600 214" role="img" aria-label="Process state diagram">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="arrowhead" d="M0 0 10 5 0 10z" /></marker>
+        </defs>
+        <!-- edges first, so nodes sit on top -->
+        <path class="edge" d="M118 54 L178 92" marker-end="url(#arrow)" />
+        <text class="edge-label" x="156" y="64">admitted</text>
+        <path class="edge" d="M268 98 L330 98" marker-end="url(#arrow)" />
+        <text class="edge-label" x="299" y="90" text-anchor="middle">dispatch</text>
+        <path class="edge" d="M330 114 L268 114" marker-end="url(#arrow)" />
+        <text class="edge-label" x="299" y="130" text-anchor="middle">interrupt</text>
+        <path class="edge" d="M392 124 L338 164" marker-end="url(#arrow)" />
+        <text class="edge-label" x="376" y="156">I/O or event wait</text>
+        <path class="edge" d="M262 164 L212 124" marker-end="url(#arrow)" />
+        <text class="edge-label" x="222" y="156" text-anchor="end">I/O or event done</text>
+        <path class="edge" d="M428 88 L478 54" marker-end="url(#arrow)" />
+        <text class="edge-label" x="462" y="80">exit</text>
+        <!-- nodes -->
+        <g class="node" style="--hue:var(--sys-gray)"><rect x="16" y="20" width="112" height="34" rx="17" /><text x="72" y="41.5" text-anchor="middle" font-size="12">New</text></g>
+        <g class="node" style="--hue:var(--sys-blue)"><rect x="160" y="89" width="112" height="34" rx="17" /><text x="216" y="110.5" text-anchor="middle" font-size="12">Ready</text></g>
+        <g class="node" style="--hue:var(--sys-green)"><rect x="328" y="89" width="112" height="34" rx="17" /><text x="384" y="110.5" text-anchor="middle" font-size="12">Running</text></g>
+        <g class="node" style="--hue:var(--sys-orange)"><rect x="244" y="164" width="112" height="34" rx="17" /><text x="300" y="185.5" text-anchor="middle" font-size="12">Waiting</text></g>
+        <g class="node" style="--hue:var(--sys-pink)"><rect x="472" y="20" width="112" height="34" rx="17" /><text x="528" y="41.5" text-anchor="middle" font-size="12">Terminated</text></g>
+      </svg>
+      <figcaption><b>Figure 1.</b> The five-state model. Scheduling decisions happen on the arrows into and out of <i>Running</i>.</figcaption>
+    </figure>
+
+    <div class="card k-key">
+      <p class="label">Key idea</p>
+      <p>The scheduler runs when a process <b>(1)</b> switches from running to waiting, <b>(2)</b> switches from running to ready (an interrupt), <b>(3)</b> switches from waiting to ready, or <b>(4)</b> terminates. If it runs only in cases 1 and 4, scheduling is <b>non-preemptive</b>; otherwise it is <b>preemptive</b>.</p>
+    </div>
+
+    <!-- ============ 2 ============ -->
+    <h2 id="s2" style="--hue:var(--sys-indigo)"><span class="sec">2</span>Schedulers and the dispatcher</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Scheduler</th><th>Also called</th><th>Chooses</th><th>Runs</th></tr></thead>
+        <tbody>
+          <tr><td><b>Long-term</b></td><td>Job scheduler</td><td>Which jobs enter memory; sets the degree of multiprogramming</td><td>Seldom (minutes)</td></tr>
+          <tr><td><b>Medium-term</b></td><td>Swapper</td><td>Which processes to swap out and back in to free memory</td><td>Now and then</td></tr>
+          <tr><td><b>Short-term</b></td><td>CPU scheduler</td><td>Which ready process gets the CPU next</td><td>Very often (milliseconds)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card k-def">
+      <p class="label">Definition</p>
+      <p>The <b>dispatcher</b> gives the CPU to the process the short-term scheduler chose: it switches context, switches to user mode, and jumps to the right place in the program. The time it takes is the <b>dispatch latency</b>, and it should be as small as possible because it is paid on every switch.</p>
+    </div>
+
+    <!-- ============ 3 ============ -->
+    <h2 id="s3" style="--hue:var(--sys-teal)"><span class="sec">3</span>Scheduling criteria</h2>
+    <p>Maximise the first two, minimise the last three. Different algorithms win on different measures, which is why exam questions ask you to compare them.</p>
+    <div class="card">
+      <ul class="rows">
+        <li><span class="tile" style="--hue:var(--sys-green)">↑</span><span class="grow"><b>CPU utilisation</b> <span class="muted">· keep the CPU busy (40% light load, 90% heavy)</span></span></li>
+        <li><span class="tile" style="--hue:var(--sys-green)">↑</span><span class="grow"><b>Throughput</b> <span class="muted">· processes completed per unit time</span></span></li>
+        <li><span class="tile" style="--hue:var(--sys-orange)">↓</span><span class="grow"><b>Turnaround time</b> <span class="muted">· from arrival to completion</span></span></li>
+        <li><span class="tile" style="--hue:var(--sys-orange)">↓</span><span class="grow"><b>Waiting time</b> <span class="muted">· time spent in the ready queue</span></span></li>
+        <li><span class="tile" style="--hue:var(--sys-orange)">↓</span><span class="grow"><b>Response time</b> <span class="muted">· from arrival to the first time on the CPU</span></span></li>
+      </ul>
+    </div>
+    <div class="card k-formula">
+      <p class="label">Formulas</p>
+      <span class="eq">Turnaround time&nbsp; <i>TAT</i> = <i>CT</i> − <i>AT</i></span>
+      <span class="eq">Waiting time&nbsp; <i>WT</i> = <i>TAT</i> − <i>BT</i></span>
+      <span class="eq">Response time&nbsp; <i>RT</i> = (first time on CPU) − <i>AT</i></span>
+      <p class="footnote" style="margin-top:6pt"><i>CT</i> completion time, <i>AT</i> arrival time, <i>BT</i> burst time. For any non-preemptive algorithm, <i>RT</i> = <i>WT</i>.</p>
+    </div>
+
+    <!-- ============ 4 ============ -->
+    <h2 id="s4" style="--hue:var(--sys-green)"><span class="sec">4</span>Scheduling algorithms</h2>
+    <div class="grid-2 algos">
+      <div class="card"><h4>First-Come, First-Served</h4><p>Run processes in arrival order with a FIFO queue. Simple, but short jobs wait behind long ones.</p><span class="chip" style="--hue:var(--sys-gray)">Non-preemptive</span><span class="chip" style="--hue:var(--sys-green)">No starvation</span></div>
+      <div class="card"><h4>Shortest Job First</h4><p>Run the ready process with the smallest next CPU burst. Gives the minimum average waiting time among non-preemptive algorithms.</p><span class="chip" style="--hue:var(--sys-gray)">Non-preemptive</span><span class="chip" style="--hue:var(--sys-red)">Can starve</span></div>
+      <div class="card"><h4>Shortest Remaining Time First</h4><p>Preemptive SJF: a new arrival with a shorter burst than the remaining time of the running process takes the CPU.</p><span class="chip" style="--hue:var(--sys-blue)">Preemptive</span><span class="chip" style="--hue:var(--sys-red)">Can starve</span></div>
+      <div class="card"><h4>Priority</h4><p>Run the highest-priority process (often the smallest number). Fix starvation with <b>aging</b>: raise the priority of processes that wait a long time.</p><span class="chip" style="--hue:var(--sys-indigo)">Either</span><span class="chip" style="--hue:var(--sys-red)">Can starve</span></div>
+      <div class="card"><h4>Round Robin</h4><p>FCFS with a time quantum <i>q</i>. A process that uses up its quantum goes to the back of the ready queue. Built for time-sharing.</p><span class="chip" style="--hue:var(--sys-blue)">Preemptive</span><span class="chip" style="--hue:var(--sys-green)">No starvation</span></div>
+      <div class="card"><h4>Multilevel (Feedback) Queue</h4><p>Several queues, each with its own algorithm. In the <b>feedback</b> version, a process that uses too much CPU moves down a level and one that waits too long moves up.</p><span class="chip" style="--hue:var(--sys-blue)">Preemptive</span><span class="chip" style="--hue:var(--sys-orange)">Most flexible</span></div>
+    </div>
+
+    <div class="card k-warn">
+      <p class="label">Watch out</p>
+      <p><b>Convoy effect (FCFS).</b> One long CPU-bound process holds the CPU while many short I/O-bound processes queue behind it, so the devices sit idle too. If a question describes this, name it.</p>
+    </div>
+    <div class="card k-key">
+      <p class="label">Key idea · choosing the quantum</p>
+      <p>If <i>q</i> is very large, Round Robin becomes FCFS. If <i>q</i> is very small, the CPU spends its time switching context. A rule of thumb: about 80% of CPU bursts should be shorter than <i>q</i>, and <i>q</i> should be much larger than the context-switch time.</p>
+    </div>
+
+    <!-- ============ 5 ============ -->
+    <h2 id="s5" style="--hue:var(--sys-orange)"><span class="sec">5</span>Worked example</h2>
+    <div class="card k-eg">
+      <p class="label">Example · Round Robin, q = 2</p>
+      <table>
+        <thead><tr><th>Process</th><th class="n">Arrival</th><th class="n">Burst</th><th class="n">Completion</th><th class="n">Turnaround</th><th class="n">Waiting</th><th class="n">Response</th></tr></thead>
+        <tbody>
+          <tr><td><b>P1</b></td><td class="n">0</td><td class="n">5</td><td class="n">11</td><td class="n">11</td><td class="n">6</td><td class="n">0</td></tr>
+          <tr><td><b>P2</b></td><td class="n">1</td><td class="n">3</td><td class="n">10</td><td class="n">9</td><td class="n">6</td><td class="n">1</td></tr>
+          <tr><td><b>P3</b></td><td class="n">2</td><td class="n">1</td><td class="n">5</td><td class="n">3</td><td class="n">2</td><td class="n">2</td></tr>
+          <tr><td><b>P4</b></td><td class="n">3</td><td class="n">2</td><td class="n">9</td><td class="n">6</td><td class="n">4</td><td class="n">4</td></tr>
+          <tr class="total"><td>Average</td><td></td><td></td><td></td><td class="n">7.25</td><td class="n">4.50</td><td class="n">1.75</td></tr>
+        </tbody>
+      </table>
+      <figure style="margin-bottom:2pt">
+        <svg viewBox="0 0 600 96" role="img" aria-label="Gantt chart for Round Robin with quantum 2">
+          <g style="--hue:var(--sys-blue)"><rect class="bar" x="20" y="10" width="98" height="40" rx="9" /><text class="bar-text" x="69" y="35" text-anchor="middle" font-size="13">P1</text></g>
+          <g style="--hue:var(--sys-green)"><rect class="bar" x="120" y="10" width="98" height="40" rx="9" /><text class="bar-text" x="169" y="35" text-anchor="middle" font-size="13">P2</text></g>
+          <g style="--hue:var(--sys-orange)"><rect class="bar" x="220" y="10" width="48" height="40" rx="9" /><text class="bar-text" x="244" y="35" text-anchor="middle" font-size="13">P3</text></g>
+          <g style="--hue:var(--sys-blue)"><rect class="bar" x="270" y="10" width="98" height="40" rx="9" /><text class="bar-text" x="319" y="35" text-anchor="middle" font-size="13">P1</text></g>
+          <g style="--hue:var(--sys-purple)"><rect class="bar" x="370" y="10" width="98" height="40" rx="9" /><text class="bar-text" x="419" y="35" text-anchor="middle" font-size="13">P4</text></g>
+          <g style="--hue:var(--sys-green)"><rect class="bar" x="470" y="10" width="48" height="40" rx="9" /><text class="bar-text" x="494" y="35" text-anchor="middle" font-size="13">P2</text></g>
+          <g style="--hue:var(--sys-blue)"><rect class="bar" x="520" y="10" width="48" height="40" rx="9" /><text class="bar-text" x="544" y="35" text-anchor="middle" font-size="13">P1</text></g>
+          <g class="ink-2 t-num" font-size="11" text-anchor="middle">
+            <text x="20" y="70">0</text><text x="119" y="70">2</text><text x="219" y="70">4</text><text x="269" y="70">5</text>
+            <text x="369" y="70">7</text><text x="469" y="70">9</text><text x="519" y="70">10</text><text x="569" y="70">11</text>
+          </g>
+          <text class="edge-label" x="20" y="90">Ready queue after t = 2: P2, P3, P1 (new arrivals join before the preempted process)</text>
+        </svg>
+        <figcaption><b>Figure 2.</b> Gantt chart. Each block is one turn on the CPU; the numbers are the times at which the CPU changes hands.</figcaption>
+      </figure>
+    </div>
+
+    <p class="with-next">The same four processes under the other algorithms (work them yourself, then check):</p>
+    <div class="card">
+      <table>
+        <thead><tr><th>Algorithm</th><th>Order on the CPU</th><th class="n">Avg turnaround</th><th class="n">Avg waiting</th><th class="n">Avg response</th></tr></thead>
+        <tbody>
+          <tr><td><b>FCFS</b></td><td><span class="nw">P1 0–5,</span> <span class="nw">P2 5–8,</span> <span class="nw">P3 8–9,</span> <span class="nw">P4 9–11</span></td><td class="n">6.75</td><td class="n">4.00</td><td class="n">4.00</td></tr>
+          <tr><td><b>SJF</b></td><td><span class="nw">P1 0–5,</span> <span class="nw">P3 5–6,</span> <span class="nw">P4 6–8,</span> <span class="nw">P2 8–11</span></td><td class="n">6.00</td><td class="n">3.25</td><td class="n">3.25</td></tr>
+          <tr class="best" style="--hue:var(--sys-green)"><td>SRTF</td><td><span class="nw">P1 0–1,</span> <span class="nw">P2 1–2,</span> <span class="nw">P3 2–3,</span> <span class="nw">P2 3–5,</span> <span class="nw">P4 5–7,</span> <span class="nw">P1 7–11</span></td><td class="n">5.00</td><td class="n">2.25</td><td class="n">0.50</td></tr>
+          <tr><td><b>RR, q = 2</b></td><td>see Figure 2</td><td class="n">7.25</td><td class="n">4.50</td><td class="n">1.75</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card k-tip">
+      <p class="label">Exam tip</p>
+      <p>When a new arrival and a preempted process reach the ready queue at the same instant, <b>write down your tie-break rule</b> (the usual one: the new arrival goes first). Examiners accept either rule if you state it; they cut marks when the Gantt chart is ambiguous.</p>
+    </div>
+
+    <div class="card">
+      <p class="label" style="--hue:var(--sys-indigo);--glyph:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 18 6-6-6-6M8 6l-6 6 6 6'/%3E%3C/svg%3E&quot;)">Check your answer with code</p>
+      <pre data-lang="Python"><code><span class="kw">from</span> collections <span class="kw">import</span> deque
+
+<span class="kw">def</span> <span class="fn">round_robin</span>(procs, q):
+    <span class="str">"""procs: list of (name, arrival, burst), sorted by arrival."""</span>
+    t, i, ready, left, done = <span class="num">0</span>, <span class="num">0</span>, <span class="fn">deque</span>(), {}, {}
+    <span class="kw">while</span> <span class="fn">len</span>(done) &lt; <span class="fn">len</span>(procs):
+        <span class="kw">while</span> i &lt; <span class="fn">len</span>(procs) <span class="kw">and</span> procs[i][<span class="num">1</span>] &lt;= t:      <span class="com"># admit arrivals</span>
+            ready.<span class="fn">append</span>(procs[i][<span class="num">0</span>]); left[procs[i][<span class="num">0</span>]] = procs[i][<span class="num">2</span>]; i += <span class="num">1</span>
+        <span class="kw">if not</span> ready:                                   <span class="com"># CPU idle</span>
+            t = procs[i][<span class="num">1</span>]; <span class="kw">continue</span>
+        p = ready.<span class="fn">popleft</span>()
+        run = <span class="fn">min</span>(q, left[p]); t += run; left[p] -= run
+        <span class="kw">while</span> i &lt; <span class="fn">len</span>(procs) <span class="kw">and</span> procs[i][<span class="num">1</span>] &lt;= t:      <span class="com"># arrivals during the slice</span>
+            ready.<span class="fn">append</span>(procs[i][<span class="num">0</span>]); left[procs[i][<span class="num">0</span>]] = procs[i][<span class="num">2</span>]; i += <span class="num">1</span>
+        <span class="kw">if</span> left[p]: ready.<span class="fn">append</span>(p)                     <span class="com"># back of the queue</span>
+        <span class="kw">else</span>: done[p] = t                               <span class="com"># completion time</span>
+    <span class="kw">return</span> done
+
+<span class="fn">print</span>(<span class="fn">round_robin</span>([(<span class="str">"P1"</span>,<span class="num">0</span>,<span class="num">5</span>), (<span class="str">"P2"</span>,<span class="num">1</span>,<span class="num">3</span>), (<span class="str">"P3"</span>,<span class="num">2</span>,<span class="num">1</span>), (<span class="str">"P4"</span>,<span class="num">3</span>,<span class="num">2</span>)], <span class="num">2</span>))
+<span class="com"># {'P3': 5, 'P4': 9, 'P2': 10, 'P1': 11}</span></code></pre>
+    </div>
+
+    <!-- ============ 6 ============ -->
+    <h2 id="s6" style="--hue:var(--sys-mint)"><span class="sec">6</span>Summary</h2>
+    <div class="card k-sum tint">
+      <p class="label">Remember</p>
+      <ul class="ticks">
+        <li>The short-term scheduler picks from the ready queue; the dispatcher performs the switch, and dispatch latency is its cost.</li>
+        <li>TAT = CT − AT and WT = TAT − BT. For non-preemptive algorithms, response time equals waiting time.</li>
+        <li>SJF is optimal for average waiting time among non-preemptive algorithms; SRTF is its preemptive form and does even better.</li>
+        <li>Round Robin buys good response time with more switching; its behaviour depends on the quantum.</li>
+        <li>SJF, SRTF and Priority can starve long or low-priority jobs; aging fixes it.</li>
+        <li>FCFS suffers the convoy effect.</li>
+      </ul>
+    </div>
+
+    <!-- ============ 7 ============ -->
+    <h2 id="s7" style="--hue:var(--sys-pink)"><span class="sec">7</span>Practice questions</h2>
+    <div class="card k-q flow">
+      <p class="label">Practice</p>
+      <ol class="questions">
+        <li><span class="chip marks">2 marks</span>Define dispatch latency.
+          <p class="answer">The time the dispatcher takes to stop one process and start another: context switch, switch to user mode, jump to the program counter.</p></li>
+        <li><span class="chip marks">4 marks</span>Compare preemptive and non-preemptive scheduling, with one algorithm of each.
+          <p class="answer">Preemptive scheduling can take the CPU away from a running process (Round Robin, SRTF); non-preemptive scheduling waits until the process blocks or ends (FCFS, SJF). Preemptive gives better response time but costs more context switches and needs care with shared data.</p></li>
+        <li><span class="chip marks">6 marks</span>For P1 (0, 5), P2 (1, 3), P3 (2, 1), P4 (3, 2), given as (arrival, burst), draw the SRTF Gantt chart and find the average waiting time.
+          <p class="answer">P1 0–1, P2 1–2, P3 2–3, P2 3–5, P4 5–7, P1 7–11. Waiting times 6, 1, 0, 2, so the average is 2.25.</p></li>
+        <li><span class="chip marks">3 marks</span>Why does Round Robin's performance depend on the time quantum? What happens when it is very large?
+          <p class="answer">A small quantum means many context switches (overhead); a large one means long waits for short jobs. When the quantum is larger than every burst, Round Robin behaves exactly like FCFS.</p></li>
+        <li><span class="chip marks">5 marks</span>Explain multilevel feedback queue scheduling and how it prevents starvation.
+          <p class="answer">Processes start in the top queue (small quantum). A process that uses its whole quantum drops a level; lower levels have longer quanta or FCFS. A process that waits too long in a low queue is moved up (aging), so nothing waits forever.</p></li>
+      </ol>
+    </div>
+
+  </main>
+</body>
+</html>

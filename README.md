@@ -1,0 +1,64 @@
+# Liquid Glass design skill
+
+An agent skill that makes AI coding agents (Claude Code, Google Antigravity and others that
+read `SKILL.md`) build in the style of Apple's iOS 26 / macOS 26 **Liquid Glass** design:
+websites, PDF study notes and handouts, and slides.
+
+It packs the design guidance (Human Interface Guidelines and WWDC25 sessions, paraphrased),
+exact tokens, a tested web kit and a tested print kit, so the agent does not have to research
+them again on every project.
+
+## What's inside
+
+| Path | What it is |
+|---|---|
+| `SKILL.md` | Entry point: when to use it, ten rules, hard-won lessons, workflows |
+| `references/principles.md` | Distilled design guidance: glass, layout, colour, dark mode, materials, type, motion, icons, accessibility |
+| `references/tokens.md` | Exact colours (iOS 26 system palette, light/dark/increased contrast), materials, type scales for screen, print and slides, radii, springs |
+| `assets/liquid-glass.css` + `liquid-glass.js` | Framework-free web kit: glass, material cards, toolbar, tab bar, switch, segmented control, slider, stepper, theme switch, lens effect in Chromium |
+| `assets/web-starter.html` | Demo page using the kit |
+| `assets/print.css` + `notes-template.html` | PDF notes kit: full-bleed wallpaper, glass cards by kind (definition, example, exam tip…), tables, code, diagrams, light / dark / ink-saver themes |
+| `scripts/html_to_pdf.mjs` | HTML → PDF with headless Chrome (or Playwright) |
+| `scripts/pdf_to_png.swift` | Renders PDF pages to PNG on macOS, to check the result |
+
+## Install
+
+Copy or clone this repository as a folder named `apple-design` into your agent's skills folder:
+
+```bash
+git clone https://github.com/sofiyandev56-spec/liquid-glass-design-skill ~/.claude/skills/apple-design
+```
+
+- **Claude Code:** `~/.claude/skills/apple-design/` (all projects) or `.claude/skills/apple-design/` (one project)
+- **Google Antigravity:** a project's `.agent/skills/apple-design/` (see Antigravity's Skills docs for the global folder)
+
+Keep the whole folder: `SKILL.md` loads the files next to it.
+
+## Try it
+
+```bash
+node scripts/html_to_pdf.mjs assets/notes-template.html notes.pdf
+```
+
+Open `assets/web-starter.html` over a local server (`python3 -m http.server`) to see the web kit.
+
+Needs Google Chrome (or Chromium/Edge) for PDFs and Node 18+.
+
+## Notes
+
+- **Fonts:** no Apple fonts are included or redistributed. The kits name SF Pro if it is
+  installed (macOS; free from developer.apple.com/fonts for design use) and fall back to
+  `system-ui` / Inter elsewhere.
+- **Icons:** the kit uses Lucide-style outline icons (ISC licence), not SF Symbols, which
+  may not be used outside Apple platforms.
+- **Not done yet:** a PPTX generator (`glass_deck.mjs`). `SKILL.md` describes the interim approach.
+
+## Disclaimer
+
+This is an independent project. It is not affiliated with, endorsed by or sponsored by Apple
+Inc. Apple, iOS, macOS, SF Pro and Liquid Glass are trademarks of Apple Inc. The guidance in
+`references/` is written in our own words from public Apple documentation and talks.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Contributions welcome.

@@ -1,0 +1,429 @@
+/* ==========================================================================
+   Liquid Glass for print: PDF notes, handouts, reports, guides.
+   Printed by Chrome (headless or Playwright). Framework-free.
+
+   How the page works (each point was tested in Chrome's PDF output):
+   - @page has no top or side margin, so the fixed .wallpaper bleeds to the
+     edges of every page. A fixed element repeats on every printed page.
+   - The bottom margin (11mm) holds Chrome's own margin boxes, so page numbers
+     come from counter(page) / counter(pages) and links + outline survive.
+     The wallpaper fades into the same colour as that strip.
+   - .sheet pads the text, and box-decoration-break: clone repeats that padding
+     on every page, so page 2 onward starts 18mm down like page 1.
+   - No blurred box-shadow: Chrome's PDF draws big blurred shadows as broken boxes.
+   - No gradients with transparency on cards, chips or capsules. Chrome turns
+     each one into tiled bitmaps and Preview draws seams between the tiles.
+     Glass is a flat translucent fill plus a lit rim: bright top edge, softer
+     sides, a faint dark bottom edge that stands in for the shadow. All vector.
+     (The wallpaper is the one place gradients stay: it is soft anyway.)
+   - No backdrop-filter: it turns the page into a bitmap. The fill does the job.
+   - Fonts are named ("SF Pro Text"), because Chrome does not know -apple-system.
+
+   Themes, set on <html>:  (none) = light glass,  .dark,  .paper (ink-saver).
+   Running footer text: in the page's own <style>, after the link to this file:
+     @page { @bottom-left { content: "Course · Unit" } }
+     @page cover { @bottom-left { content: none } }
+     @page cover-dark { @bottom-left { content: none } }
+     @page cover-paper { @bottom-left { content: none } }
+   (Chrome margin boxes cannot read var(); the later rules win, so the last
+   three lines keep the cover clean. A selector list does not work there.)
+   ========================================================================== */
+
+/* ---------- Page boxes ---------------------------------------------------- */
+@page {
+  size: A4;
+  margin: 0 0 11mm 0;
+  background: #f2f2f7;
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font: 500 7.5pt/1 "SF Pro Text", system-ui, BlinkMacSystemFont, "Inter", sans-serif;
+    color: #6e6e73; padding: 0 17mm 4.5mm 0; vertical-align: top;
+  }
+  @bottom-left {
+    font: 500 7.5pt/1 "SF Pro Text", system-ui, BlinkMacSystemFont, "Inter", sans-serif;
+    color: #6e6e73; padding: 0 0 4.5mm 17mm; vertical-align: top;
+  }
+}
+@page dark  { background: #000; @bottom-right { color: #98989d } @bottom-left { color: #98989d } }
+@page paper { background: #fff; }
+@page cover       { @bottom-left { content: none } @bottom-right { content: none } }
+@page cover-dark  { background: #000; @bottom-left { content: none } @bottom-right { content: none } }
+@page cover-paper { background: #fff; @bottom-left { content: none } @bottom-right { content: none } }
+/* Change the paper size for the whole document with:  @page { size: letter } */
+
+html.dark body  { page: dark; }
+html.paper body { page: paper; }
+.cover               { page: cover; }
+html.dark .cover     { page: cover-dark; }
+html.paper .cover    { page: cover-paper; }
+
+/* ---------- Tokens -------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --bg: #f2f2f7;
+  --label: #1d1d1f;
+  --label-2: rgb(60 60 67 / .78);   /* secondary text, still >= 4.5:1 on cards */
+  --label-3: rgb(60 60 67 / .6);
+  --hairline: rgb(60 60 67 / .16);
+  --fill: rgb(120 120 128 / .12);   /* wells inside cards: code, answers */
+  --fill-2: rgb(120 120 128 / .08);
+
+  --card: rgb(255 255 255 / .80);    /* frosted standard material */
+  --glass: rgb(255 255 255 / .56);   /* clearer glass for chips and capsules */
+  --rim-top: rgb(255 255 255 / .98); /* the lit edge */
+  --rim-side: rgb(255 255 255 / .75);
+  --rim-bottom: rgb(60 60 67 / .13); /* stands in for the shadow */
+  --tint: 8%;                        /* how much a tinted card takes its hue */
+
+  --bloom: .30;                      /* wallpaper strength */
+  --ht-mix: 62%; --ht-base: #000;    /* hue -> text-safe hue */
+
+  --sys-red: #ff383c; --sys-orange: #ff8d28; --sys-yellow: #ffcc00; --sys-green: #34c759;
+  --sys-mint: #00c8b3; --sys-teal: #00c3d0; --sys-cyan: #00c0e8; --sys-blue: #0088ff;
+  --sys-indigo: #6155f5; --sys-purple: #cb30e0; --sys-pink: #ff2d55; --sys-brown: #ac7f5e;
+  --sys-gray: #8e8e93;
+
+  /* Xcode's default source colours */
+  --code-kw: #ad3da4; --code-str: #d12f1b; --code-com: #707f8c; --code-num: #272ad8;
+  --code-type: #3900a0; --code-fn: #326d74;
+
+  --font-text: "SF Pro Text", system-ui, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "SF Pro Display", "SF Pro Text", system-ui, BlinkMacSystemFont, "Inter", sans-serif;
+  --font-rounded: "SF Pro Rounded", "SF Pro Text", system-ui, BlinkMacSystemFont, "Inter", sans-serif;
+  --font-serif: "New York", "Iowan Old Style", Georgia, serif;
+  --font-mono: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #000;
+  --label: #f5f5f7;
+  --label-2: rgb(235 235 245 / .72);
+  --label-3: rgb(235 235 245 / .5);
+  --hairline: rgb(235 235 245 / .16);
+  --fill: rgb(118 118 128 / .26);
+  --fill-2: rgb(118 118 128 / .16);
+  --card: rgb(40 40 44 / .82);
+  --glass: rgb(58 58 64 / .6);
+  --rim-top: rgb(255 255 255 / .24);
+  --rim-side: rgb(255 255 255 / .11);
+  --rim-bottom: rgb(255 255 255 / .05);
+  --tint: 14%;
+  --bloom: .42;
+  --ht-mix: 72%; --ht-base: #fff;
+  --sys-red: #ff4245; --sys-orange: #ff9230; --sys-yellow: #ffd600; --sys-green: #30d158;
+  --sys-mint: #00dac3; --sys-teal: #00d2e0; --sys-cyan: #3cd3fe; --sys-blue: #0091ff;
+  --sys-indigo: #6d7cff; --sys-purple: #db34f2; --sys-pink: #ff375f; --sys-brown: #b78a66;
+  --code-kw: #fc5fa3; --code-str: #fc6a5d; --code-com: #7f8c98; --code-num: #d0bf69;
+  --code-type: #5dd8ff; --code-fn: #67b7a4;
+}
+:root.paper {
+  --bg: #fff;
+  --card: #fff; --glass: #fff;
+  --rim-top: rgb(60 60 67 / .2); --rim-side: rgb(60 60 67 / .2); --rim-bottom: rgb(60 60 67 / .26);
+  --tint: 6%;
+  --bloom: 0;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  /* Every element can say --hue; --hue-text is that hue made safe for text. */
+  --hue-text: color-mix(in srgb, var(--hue, var(--sys-blue)) var(--ht-mix), var(--ht-base));
+}
+
+/* ---------- Canvas -------------------------------------------------------- */
+html { background: var(--bg); }
+body {
+  margin: 0;
+  font: 400 10.5pt/15.5pt var(--font-text);
+  letter-spacing: -0.003em;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+/* The light the glass bends. One element, fixed, so it repeats on every page.
+   The last layer fades it into --bg just above the footer strip. */
+.wallpaper {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent calc(100% - 30mm), var(--bg)),
+    radial-gradient(52% 30% at 6% 2%,   rgb(52 199 89  / calc(var(--bloom) * 1)),    transparent 72%),
+    radial-gradient(50% 28% at 96% 4%,  rgb(0 192 232  / calc(var(--bloom) * .8)),   transparent 72%),
+    radial-gradient(48% 30% at 100% 46%, rgb(255 45 85 / calc(var(--bloom) * .32)),  transparent 72%),
+    radial-gradient(56% 34% at 92% 80%, rgb(203 48 224 / calc(var(--bloom) * .62)),  transparent 72%),
+    radial-gradient(56% 34% at 4% 88%,  rgb(97 85 245  / calc(var(--bloom) * .7)),   transparent 72%),
+    radial-gradient(44% 26% at 40% 52%, rgb(0 200 179  / calc(var(--bloom) * .22)),  transparent 72%),
+    var(--bg);
+}
+:root.paper .wallpaper { display: none; }
+
+.sheet {
+  padding: 18mm 17mm 9mm;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+@media screen {
+  /* Looking at the HTML in a browser: show it as a column of A4 width. */
+  html { background: var(--bg); }
+  .sheet { max-width: 210mm; margin: 0 auto; }
+}
+
+/* ---------- Type ---------------------------------------------------------- */
+h1, h2, h3, h4, h5 { margin: 0; font-family: var(--font-display); color: var(--label); break-after: avoid; }
+.display { font: 800 40pt/44pt var(--font-display); letter-spacing: -0.022em; }
+h1, .large-title { font: 700 22pt/27pt var(--font-display); letter-spacing: -0.012em; margin: 0 0 6pt; }
+h2, .title1 { font: 700 17pt/21.5pt var(--font-display); letter-spacing: -0.01em; margin: 20pt 0 8pt; }
+h3, .title2 { font: 700 14pt/18pt var(--font-display); letter-spacing: -0.006em; margin: 16pt 0 6pt; }
+h4, .title3 { font: 600 12.5pt/16pt var(--font-text); letter-spacing: -0.004em; margin: 12pt 0 4pt; }
+h5, .headline { font: 600 10.5pt/14pt var(--font-text); margin: 10pt 0 3pt; }
+p { margin: 0 0 7pt; orphans: 3; widows: 3; }
+.callout { font-size: 10pt; line-height: 14.5pt; }
+.subhead { font-size: 9.5pt; line-height: 13pt; color: var(--label-2); }
+.footnote { font-size: 8.5pt; line-height: 12pt; color: var(--label-2); }
+.eyebrow {
+  font: 600 8pt/10.5pt var(--font-text); letter-spacing: .07em; text-transform: uppercase;
+  color: var(--hue-text); margin: 0 0 4pt;
+}
+.lede { font: 400 13pt/19pt var(--font-text); color: var(--label-2); letter-spacing: -0.008em; }
+.muted { color: var(--label-2); }
+.num, .rounded { font-family: var(--font-rounded); font-variant-numeric: tabular-nums; }
+strong, b { font-weight: 600; }
+em { font-style: italic; }
+a { color: var(--hue-text); text-decoration: none; }
+.math { font: italic 400 1.04em/1 var(--font-serif); letter-spacing: 0; }
+code, kbd { font: 400 .88em/1 var(--font-mono); background: var(--fill); border-radius: 4pt; padding: .5pt 3pt; }
+hr { border: 0; height: .5pt; background: var(--hairline); margin: 14pt 0; }
+sub, sup { line-height: 0; }
+
+ul, ol { margin: 0 0 8pt; padding-left: 15pt; }
+li { margin: 0 0 3pt; padding-left: 2pt; }
+ul > li::marker { content: "●  "; font-size: .55em; color: var(--hue-text); }
+ol > li::marker { font: 600 .92em var(--font-rounded); color: var(--hue-text); }
+li > ul, li > ol { margin: 3pt 0 0; }
+
+/* Section heading with a number capsule: <h2><span class="sec">2.1</span>Title</h2> */
+.sec {
+  display: inline-block; vertical-align: 2pt; margin-right: 7pt;
+  font: 600 9pt/1 var(--font-rounded); color: var(--hue-text);
+  padding: 4pt 7pt; border-radius: 99pt; border: .75pt solid;
+  border-color: var(--rim-top) var(--rim-side) var(--rim-bottom);
+  background: color-mix(in srgb, var(--hue, var(--sys-blue)) 13%, var(--glass));
+}
+.new-page { break-before: page; }
+.nw { white-space: nowrap; }
+.with-next { break-after: avoid; }   /* a lead-in line stays with what follows */
+.keep { break-inside: avoid; }
+
+/* ---------- Glass and cards ---------------------------------------------- */
+/* .card: the frosted standard material. Most content lives here.
+   The rim is the light catching the edge; its faint dark bottom replaces the shadow. */
+.card {
+  position: relative;
+  margin: 10pt 0; padding: 11pt 14pt 12pt;
+  border-radius: 16pt; border: .75pt solid;
+  border-color: var(--rim-top) var(--rim-side) var(--rim-bottom);
+  background: var(--card);
+  break-inside: avoid;
+}
+.card > :last-child { margin-bottom: 0; }
+.card.flow {   /* long cards may split across pages; each piece keeps its corners */
+  break-inside: auto;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.label, .card > h4:first-child { break-after: avoid; }
+.card.tint, .card[class*="k-"] {
+  background: color-mix(in srgb, var(--hue) var(--tint), var(--card));
+  border-bottom-color: color-mix(in srgb, var(--hue) 22%, var(--rim-bottom));
+}
+/* .glass: thinner and clearer. Only for short, bold things over the wallpaper:
+   cover chips, a pull number, a label. Never paragraphs. */
+.glass {
+  border: .75pt solid; border-radius: 99pt;
+  border-color: var(--rim-top) var(--rim-side) var(--rim-bottom);
+  background: var(--glass);
+}
+
+/* Kinds of card. Each sets a hue and an SF-Symbol-like glyph for its .label. */
+.k-def     { --hue: var(--sys-blue);   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/svg%3E"); }
+.k-key     { --hue: var(--sys-indigo); --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4'/%3E%3C/svg%3E"); }
+.k-eg      { --hue: var(--sys-green);  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2M6.453 15h11.094M8.5 2h7'/%3E%3C/svg%3E"); }
+.k-warn    { --hue: var(--sys-orange); --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01'/%3E%3C/svg%3E"); }
+.k-tip     { --hue: var(--sys-purple); --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5'/%3E%3C/svg%3E"); }
+.k-formula { --hue: var(--sys-teal);   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2'/%3E%3C/svg%3E"); }
+.k-note    { --hue: var(--sys-gray);   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E"); }
+.k-sum     { --hue: var(--sys-mint);   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.8 10A10 10 0 1 1 17 3.34'/%3E%3Cpath d='m9 11 3 3L22 4'/%3E%3C/svg%3E"); }
+.k-q       { --hue: var(--sys-pink);   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01'/%3E%3C/svg%3E"); }
+
+/* <p class="label">Definition</p> : the card's eyebrow, glyph + word, in the hue. */
+.label {
+  display: flex; align-items: center; gap: 5pt;
+  font: 600 8pt/10pt var(--font-text); letter-spacing: .07em; text-transform: uppercase;
+  color: var(--hue-text); margin: 0 0 5pt;
+}
+.label::before {
+  content: ""; width: 10.5pt; height: 10.5pt; flex: none;
+  background: var(--hue-text);
+  -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat;
+}
+.card > h4:first-child, .card > .label + h4 { margin-top: 0; }
+
+/* Wells: things inside a card get a fill, not more glass (no glass on glass). */
+.well { background: var(--fill); border-radius: 10pt; padding: 8pt 10pt; margin: 6pt 0; }
+.answer { background: var(--fill-2); border-radius: 10pt; padding: 7pt 10pt; margin: 5pt 0 0; font-size: 10pt; line-height: 14.5pt; }
+.answer::before { content: "Answer  "; font-weight: 600; color: var(--hue-text); }
+:root.no-answers .answer { display: none; }
+
+/* Formula lines: centred, serif-italic variables, a fill behind them. */
+.eq {
+  display: block; text-align: center; margin: 6pt 0; padding: 7pt 10pt;
+  background: var(--fill-2); border-radius: 10pt;
+  font: 400 11pt/16pt var(--font-text);
+}
+.eq .math, .eq i { font-family: var(--font-serif); font-style: italic; }
+
+/* ---------- Chips, tiles, stats ------------------------------------------ */
+.chip {
+  display: inline-flex; align-items: center; gap: 4pt;
+  font: 600 8pt/1 var(--font-text); color: var(--hue-text);
+  padding: 3.5pt 7pt; border-radius: 99pt;
+  background: color-mix(in srgb, var(--hue, var(--sys-gray)) 14%, transparent);
+  white-space: nowrap; vertical-align: 1pt;
+}
+.chip.glass { color: var(--label); font-size: 9pt; padding: 5pt 10pt; background: var(--glass); }
+.chip .dot { width: 6pt; height: 6pt; border-radius: 50%; background: var(--hue, var(--sys-gray)); }
+.marks { float: right; margin-left: 8pt; --hue: var(--sys-gray); }
+
+.tile {   /* app-icon-like square for lists and the contents page */
+  display: inline-grid; place-items: center; flex: none;
+  width: 20pt; height: 20pt; border-radius: 6pt;
+  font: 700 9.5pt/1 var(--font-rounded); color: #fff;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--hue, var(--sys-blue)) 82%, #fff), var(--hue, var(--sys-blue)));
+}
+.stat { font: 600 26pt/30pt var(--font-rounded); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10pt; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10pt; }
+.grid-2 > .card, .grid-3 > .card { margin: 5pt 0; }
+
+/* ---------- Lists like iOS Settings -------------------------------------- */
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows > li {
+  display: flex; align-items: center; gap: 10pt; margin: 0; padding: 7pt 0;
+  border-bottom: .5pt solid var(--hairline);
+}
+.rows > li::marker { content: none; }
+.rows > li:last-child { border-bottom: 0; }
+.rows .grow { flex: 1; }
+
+/* Ticks for summaries: <ul class="ticks"> */
+ul.ticks { list-style: none; padding-left: 0; }
+ul.ticks > li { position: relative; padding-left: 17pt; }
+ul.ticks > li::marker { content: none; }
+ul.ticks > li::before {
+  content: ""; position: absolute; left: 0; top: 2.5pt; width: 11pt; height: 11pt; border-radius: 50%;
+  background: var(--hue-text);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-1.6 15.6-4.5-4.5 1.6-1.6 2.9 2.9 6.3-6.3 1.6 1.6Z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-1.6 15.6-4.5-4.5 1.6-1.6 2.9 2.9 6.3-6.3 1.6 1.6Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* Practice questions */
+ol.questions { padding-left: 0; list-style: none; counter-reset: q; }
+ol.questions > li { counter-increment: q; position: relative; padding: 8pt 0 8pt 24pt; margin: 0; border-bottom: .5pt solid var(--hairline); break-inside: avoid; }
+ol.questions > li:last-child { border-bottom: 0; }
+ol.questions > li::marker { content: none; }
+ol.questions > li::before {
+  content: counter(q); position: absolute; left: 0; top: 7.5pt;
+  width: 16pt; height: 16pt; border-radius: 50%; display: grid; place-items: center;
+  font: 700 8.5pt/1 var(--font-rounded); color: var(--hue-text);
+  background: color-mix(in srgb, var(--hue, var(--sys-pink)) 14%, transparent);
+}
+
+/* ---------- Tables -------------------------------------------------------- */
+table { width: 100%; border-collapse: collapse; font: 400 9.5pt/13pt var(--font-text); font-variant-numeric: tabular-nums; margin: 4pt 0 6pt; }
+th { font-weight: 600; text-align: left; color: var(--label-2); font-size: 8.5pt; letter-spacing: .02em; padding: 0 8pt 6pt 0; border-bottom: .75pt solid var(--hairline); }
+td { padding: 5.5pt 8pt 5.5pt 0; border-bottom: .5pt solid var(--hairline); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-family: var(--font-rounded); }
+tr.total td { font-weight: 600; border-top: .75pt solid var(--hairline); }
+tr.best td { color: var(--hue-text); font-weight: 600; }
+thead { display: table-header-group; }   /* repeat the header on the next page */
+tr { break-inside: avoid; }
+
+/* ---------- Code ---------------------------------------------------------- */
+pre {
+  margin: 6pt 0; padding: 9pt 11pt; border-radius: 10pt;
+  background: var(--fill); overflow: hidden; white-space: pre-wrap; word-break: break-word;
+  font: 400 8.5pt/12.5pt var(--font-mono); letter-spacing: 0;
+  tab-size: 4; break-inside: avoid;
+}
+pre code { background: none; padding: 0; font: inherit; }
+pre .kw { color: var(--code-kw); font-weight: 600; }
+pre .str { color: var(--code-str); }
+pre .com { color: var(--code-com); font-style: italic; }
+pre .num { color: var(--code-num); font-family: inherit; }
+pre .ty { color: var(--code-type); }
+pre .fn { color: var(--code-fn); }
+pre[data-lang]::before {
+  content: attr(data-lang); display: block; margin: -1pt 0 5pt;
+  font: 600 7pt/1 var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: var(--label-3);
+}
+
+/* ---------- Figures ------------------------------------------------------- */
+figure { margin: 8pt 0 10pt; break-inside: avoid; }
+figure svg, figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 8.5pt; line-height: 12pt; color: var(--label-2); margin-top: 5pt; }
+figcaption b { color: var(--label); }
+/* Inside SVG diagrams, use these classes so diagrams follow the theme. */
+svg .ink { fill: var(--label); }
+svg .ink-2 { fill: var(--label-2); }
+svg .line { stroke: var(--label-3); fill: none; }
+svg .grid { stroke: var(--hairline); fill: none; }
+svg text { font-family: var(--font-text); }
+svg .t-num { font-family: var(--font-rounded); font-variant-numeric: tabular-nums; }
+/* Diagram parts. Put --hue on a <g class="node"> and it tints itself. */
+svg .node rect, svg .node circle, svg .node ellipse {
+  fill: color-mix(in srgb, var(--hue, var(--sys-blue)) 16%, var(--card));
+  stroke: color-mix(in srgb, var(--hue, var(--sys-blue)) 62%, transparent); stroke-width: 1;
+}
+svg .node text { fill: var(--hue-text); font-weight: 600; }
+svg .bar { fill: color-mix(in srgb, var(--hue, var(--sys-blue)) 22%, var(--card)); stroke: color-mix(in srgb, var(--hue, var(--sys-blue)) 62%, transparent); stroke-width: 1; }
+svg .bar-text { fill: var(--hue-text); font-weight: 600; }
+svg .edge { stroke: var(--label-3); stroke-width: 1.3; fill: none; }
+svg .arrowhead { fill: var(--label-3); }
+svg .edge-label { fill: var(--label-2); font-size: 10.5px; }
+
+/* ---------- Cover --------------------------------------------------------- */
+.cover {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: 252mm; padding-bottom: 6mm;
+}
+.cover::before {   /* an extra wash of colour, page 1 only */
+  content: ""; position: absolute; z-index: -1; inset: -18mm -17mm -10mm;
+  background:
+    radial-gradient(60% 40% at 82% 18%, rgb(0 136 255 / calc(var(--bloom) * .9)), transparent 70%),
+    radial-gradient(50% 36% at 20% 34%, rgb(203 48 224 / calc(var(--bloom) * .55)), transparent 70%),
+    radial-gradient(55% 40% at 70% 52%, rgb(52 199 89 / calc(var(--bloom) * .5)), transparent 70%);
+}
+.cover .display { margin: 6pt 0 10pt; }
+/* An app-icon mark for the cover: 22.4% corner radius, light-from-above fill. */
+.app-icon {
+  display: grid; place-items: center; width: 50pt; height: 50pt; margin-bottom: 14pt;
+  border-radius: 11.2pt; color: #fff;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--hue, var(--sys-blue)) 72%, #fff), var(--hue, var(--sys-blue)) 70%, color-mix(in srgb, var(--hue, var(--sys-blue)) 88%, #000));
+  border: .75pt solid rgb(255 255 255 / .5);
+}
+.app-icon svg { width: 28pt; height: 28pt; }
+.cover .lede { max-width: 135mm; margin-bottom: 16pt; }
+.cover .chips { display: flex; flex-wrap: wrap; gap: 6pt; margin-bottom: 18pt; }
+.cover .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10pt; margin: 0; padding: 12pt 16pt; }
+.cover .meta p { margin: 0; }
+.cover .meta .k { font: 600 7.5pt/10pt var(--font-text); letter-spacing: .07em; text-transform: uppercase; color: var(--label-2); }
+.cover .meta .v { font: 600 10.5pt/14pt var(--font-text); }
+
+/* ---------- Contents ------------------------------------------------------ */
+.toc { list-style: none; margin: 0; padding: 0; }
+.toc > li { display: flex; align-items: center; gap: 11pt; padding: 7pt 0; margin: 0; border-bottom: .5pt solid var(--hairline); }
+.toc > li::marker { content: none; }
+.toc > li:last-child { border-bottom: 0; }
+.toc .t { flex: 1; font-weight: 600; }
+.toc .d { display: block; font-weight: 400; font-size: 9pt; line-height: 12.5pt; color: var(--label-2); }
+.toc a { color: inherit; }

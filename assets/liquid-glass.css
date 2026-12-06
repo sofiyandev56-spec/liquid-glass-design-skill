@@ -1,0 +1,926 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   liquid-glass.css: Apple's Liquid Glass design language for the web.
+
+   Drop-in, framework-free. Pair with liquid-glass.js for the moving light, touch
+   glow and gel flex, and the real lens (Chromium).
+
+   Theme: follows the system. Force it with class="dark" or class="light" on <html>.
+   Layers: put .ambient once under the page (the light the glass bends), cards and
+   lists in .surface (content layer), and bars, menus, sheets and floating buttons
+   in .glass (navigation layer). Never glass on glass: nested .glass becomes a fill.
+
+   Tailwind 4: @import this file after "tailwindcss" and map the tokens in
+   @theme inline (see references/web.md). Keep every component rule in ONE
+   @layer components block (Turbopack drops a second one).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@property --lg-lens {
+  syntax: "*";
+  inherits: false;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* ── iOS 26 system colours: light | dark ───────────────────────────────── */
+  --sys-red: light-dark(#ff383c, #ff4245);
+  --sys-orange: light-dark(#ff8d28, #ff9230);
+  --sys-yellow: light-dark(#ffcc00, #ffd600);
+  --sys-green: light-dark(#34c759, #30d158);
+  --sys-mint: light-dark(#00c8b3, #00dac3);
+  --sys-teal: light-dark(#00c3d0, #00d2e0);
+  --sys-cyan: light-dark(#00c0e8, #3cd3fe);
+  --sys-blue: light-dark(#0088ff, #0091ff);
+  --sys-indigo: light-dark(#6155f5, #6d7cff);
+  --sys-purple: light-dark(#cb30e0, #db34f2);
+  --sys-pink: light-dark(#ff2d55, #ff375f);
+  --sys-brown: light-dark(#ac7f5e, #b78a66);
+  --sys-gray: #8e8e93;
+  --sys-gray2: light-dark(#aeaeb2, #636366);
+  --sys-gray3: light-dark(#c7c7cc, #48484a);
+  --sys-gray4: light-dark(#d1d1d6, #3a3a3c);
+  --sys-gray5: light-dark(#e5e5ea, #2c2c2e);
+  --sys-gray6: light-dark(#f2f2f7, #1c1c1e);
+
+  /* ── Semantic (grouped set) ────────────────────────────────────────────── */
+  --bg: light-dark(#f2f2f7, #000000);
+  --surface: light-dark(#ffffff, #1c1c1e);
+  --surface-2: light-dark(#f2f2f7, #2c2c2e);
+  --fg: light-dark(#1d1d1f, #f5f5f7);
+  --muted: light-dark(#636366, #aeaeb2);          /* secondary label, AA-safe */
+  --faint: light-dark(rgb(60 60 67 / 0.3), rgb(235 235 245 / 0.3)); /* decoration only */
+  --line: light-dark(rgb(60 60 67 / 0.17), rgb(84 84 88 / 0.6));
+  --line-strong: light-dark(#c6c6c8, #38383a);
+  --fill-1: light-dark(rgb(120 120 128 / 0.2), rgb(120 120 128 / 0.36));
+  --fill-2: light-dark(rgb(120 120 128 / 0.16), rgb(120 120 128 / 0.32));
+  --fill-3: light-dark(rgb(118 118 128 / 0.12), rgb(118 118 128 / 0.24));
+  --fill-4: light-dark(rgb(116 116 128 / 0.08), rgb(118 118 128 / 0.18));
+  --link: light-dark(#0066cc, #2997ff);
+
+  /* Accent: one brand hue. --accent is the vivid fill, --accent-fill holds white
+     text (≥ 4.5:1) for prominent buttons and tinted glass, --accent-text is the
+     hue as readable text. Swap all three together for another brand colour. */
+  --accent: var(--sys-blue);
+  --accent-fill: light-dark(#0066cc, #0071e3);
+  --accent-text: light-dark(#0066cc, #3ea6ff);
+  --on-accent: #ffffff;
+
+  --success: light-dark(#0a7238, #30d158);
+  --danger: light-dark(#c01b2e, #ff8e92);
+  --danger-fill: #c01b2e;
+  --warning: light-dark(#8a5200, #ffd60a);
+  --ring: color-mix(in srgb, var(--sys-blue) 55%, transparent);
+
+  /* ── Liquid Glass (navigation layer) ───────────────────────────────────── */
+  --glass-tint: light-dark(rgb(255 255 255 / 0.58), rgb(36 36 40 / 0.5));
+  --glass-tint-thick: light-dark(rgb(255 255 255 / 0.84), rgb(34 34 38 / 0.8));
+  --glass-tint-clear: light-dark(rgb(255 255 255 / 0.18), rgb(30 30 34 / 0.16));
+  --glass-blur: 12px;
+  --glass-sat: 1.8;
+  --glass-bright: 1.05;
+  --glass-edge: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.16));
+  --glass-spec: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.5));
+  --glass-spec-soft: light-dark(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.1));
+  --glass-spec-low: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.05));
+  --glass-inner: light-dark(rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.06));
+  --glass-glow: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.22));
+  --glass-shadow:
+    0 0.5px 1px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4)),
+    0 4px 12px -4px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.5)),
+    0 12px 32px -12px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.6));
+  --glass-shadow-raised:
+    0 1px 2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.5)),
+    0 12px 28px -8px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.6)),
+    0 36px 72px -24px light-dark(rgb(0 0 0 / 0.26), rgb(0 0 0 / 0.75));
+
+  /* ── Standard material (content layer) ─────────────────────────────────── */
+  --material: light-dark(rgb(255 255 255 / 0.76), rgb(28 28 30 / 0.72));
+  --material-blur: 28px;
+  --material-shadow:
+    0 0 0 0.5px light-dark(rgb(0 0 0 / 0), rgb(255 255 255 / 0.06)),
+    0 0.5px 1px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)),
+    0 6px 20px -10px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.6));
+
+  /* ── Wallpaper: six blooms (R G B) ─────────────────────────────────────── */
+  --amb-1: 52 199 89;
+  --amb-2: 97 85 245;
+  --amb-3: 203 48 224;
+  --amb-4: 0 200 179;
+  --amb-5: 255 45 85;
+  --amb-6: 0 192 232;
+  --amb-alpha: 0.3;
+  --amb-grain: 0.03;
+
+  /* ── Type ──────────────────────────────────────────────────────────────── */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", "Inter", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+  --font-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* ── Shape: concentric radii ───────────────────────────────────────────── */
+  --r-sheet: 34px;
+  --r-panel: 28px;
+  --r-card: 24px;
+  --r-control: 12px;
+  --r-chip: 8px;
+
+  /* ── Motion: Apple springs (duration, bounce) as CSS easings ───────────── */
+  --spring-smooth: linear(0, 0.008 1.3%, 0.057 3.8%, 0.133 6.4%, 0.222 9%, 0.314 11.5%, 0.404 14.1%, 0.488 16.7%, 0.563 19.2%, 0.631 21.8%, 0.69 24.4%, 0.741 26.9%, 0.784 29.5%, 0.821 32.1%, 0.853 34.6%, 0.879 37.2%, 0.9 39.7%, 0.918 42.3%, 0.933 44.9%, 0.946 47.4%, 0.956 50%, 0.964 52.6%, 0.971 55.1%, 0.976 57.7%, 0.981 60.3%, 0.985 62.8%, 0.988 65.4%, 0.99 67.9%, 0.992 70.5%, 0.994 73.1%, 0.995 75.6%, 0.996 78.2%, 0.997 80.8%, 0.998 85.9%, 0.999 91%, 1);
+  --dur-smooth: 780ms;
+  --spring-snappy: linear(0, 0.008 1.3%, 0.058 3.9%, 0.14 6.6%, 0.237 9.2%, 0.339 11.8%, 0.44 14.5%, 0.534 17.1%, 0.619 19.7%, 0.694 22.4%, 0.759 25%, 0.813 27.6%, 0.858 30.3%, 0.895 32.9%, 0.924 35.5%, 0.947 38.2%, 0.965 40.8%, 0.978 43.4%, 0.988 46.1%, 0.995 48.7%, 0.999 51.3%, 1.003 53.9%, 1.005 56.6%, 1.006 59.2%, 1.006 64.5%, 1.005 69.7%, 1.004 75%, 1.003 80.3%, 1.002 85.5%, 1.001 90.8%, 1);
+  --dur-snappy: 760ms;
+  --spring-bouncy: linear(0, 0.008 1.1%, 0.06 3.4%, 0.147 5.7%, 0.254 8%, 0.368 10.2%, 0.482 12.5%, 0.59 14.8%, 0.687 17%, 0.772 19.3%, 0.844 21.6%, 0.903 23.9%, 0.949 26.1%, 0.984 28.4%, 1.01 30.7%, 1.027 33%, 1.038 35.2%, 1.044 37.5%, 1.045 39.8%, 1.044 42%, 1.041 44.3%, 1.036 46.6%, 1.031 48.9%, 1.026 51.1%, 1.021 53.4%, 1.016 55.7%, 1.012 58%, 1.009 60.2%, 1.006 62.5%, 1.003 64.8%, 1.001 67%, 1 69.3%, 0.999 71.6%, 0.998 76.1%, 0.998 85.2%, 0.999 92%, 1);
+  --dur-bouncy: 880ms;
+  --spring-gel: linear(0, 0.01 1.2%, 0.075 3.6%, 0.183 6%, 0.314 8.4%, 0.453 10.8%, 0.588 13.3%, 0.712 15.7%, 0.819 18.1%, 0.908 20.5%, 0.978 22.9%, 1.029 25.3%, 1.063 27.7%, 1.084 30.1%, 1.093 32.5%, 1.093 34.9%, 1.087 37.3%, 1.077 39.8%, 1.065 42.2%, 1.052 44.6%, 1.039 47%, 1.028 49.4%, 1.017 51.8%, 1.009 54.2%, 1.002 56.6%, 0.998 59%, 0.994 61.4%, 0.992 63.9%, 0.991 66.3%, 0.991 68.7%, 0.992 71.1%, 0.994 75.9%, 0.996 80.7%, 0.998 85.5%, 1 90.4%, 1);
+  --dur-gel: 830ms;
+  --spring-quick: linear(0, 0.02 2.2%, 0.07 4.4%, 0.139 6.7%, 0.217 8.9%, 0.299 11.1%, 0.381 13.3%, 0.46 15.6%, 0.533 17.8%, 0.601 20%, 0.661 22.2%, 0.715 24.4%, 0.763 26.7%, 0.804 28.9%, 0.839 31.1%, 0.869 33.3%, 0.894 35.6%, 0.915 37.8%, 0.933 40%, 0.948 42.2%, 0.959 44.4%, 0.969 46.7%, 0.977 48.9%, 0.983 51.1%, 0.988 53.3%, 0.991 55.6%, 0.994 57.8%, 0.996 60%, 0.998 62.2%, 1 66.7%, 1);
+  --dur-quick: 450ms;
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Forced themes. light-dark() follows color-scheme, so this is all it takes. */
+:root.light { color-scheme: light; }
+:root.dark { color-scheme: dark; }
+:root.dark { --amb-alpha: 0.4; --amb-grain: 0.045; }
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) { --amb-alpha: 0.4; --amb-grain: 0.045; }
+}
+
+/* Increase Contrast: Apple's separate, deeper (light) / brighter (dark) set. */
+@media (prefers-contrast: more) {
+  :root {
+    --sys-red: light-dark(#e9152d, #ff6165);
+    --sys-orange: light-dark(#c55300, #ffa056);
+    --sys-yellow: light-dark(#a16a00, #fedf43);
+    --sys-green: light-dark(#008932, #4ad968);
+    --sys-mint: light-dark(#008575, #54dfcb);
+    --sys-teal: light-dark(#008198, #3bddec);
+    --sys-cyan: light-dark(#007eae, #6dd9ff);
+    --sys-blue: light-dark(#1e6ef4, #5cb8ff);
+    --sys-indigo: light-dark(#564ade, #a7aaff);
+    --sys-purple: light-dark(#b02fc2, #ea8dff);
+    --sys-pink: light-dark(#e7124d, #ff8ac4);
+    --sys-brown: light-dark(#956d51, #dba679);
+    --sys-gray: light-dark(#6c6c70, #aeaeb2);
+    --fg: light-dark(#000000, #ffffff);
+    --muted: light-dark(#3a3a3c, #d1d1d6);
+    --line: light-dark(rgb(60 60 67 / 0.4), rgb(235 235 245 / 0.4));
+  }
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--fg);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 17px;            /* Body */
+  line-height: 22px;
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  margin: 0;
+}
+p { text-wrap: pretty; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+::selection { background: color-mix(in srgb, var(--sys-blue) 28%, transparent); }
+
+/* Apple text styles (iOS Large). Titles are bold and left-aligned in iOS 26. */
+.t-display { font: 700 56px/60px var(--font-display); letter-spacing: -0.015em; }
+.t-large-title { font: 700 34px/41px var(--font-display); letter-spacing: 0; }
+.t-title1 { font: 700 28px/34px var(--font-display); letter-spacing: 0; }
+.t-title2 { font: 700 22px/28px var(--font-display); letter-spacing: -0.01em; }
+.t-title3 { font: 600 20px/25px var(--font-display); letter-spacing: -0.015em; }
+.t-headline { font: 600 17px/22px var(--font-sans); letter-spacing: -0.02em; }
+.t-body { font: 400 17px/22px var(--font-sans); letter-spacing: -0.02em; }
+.t-callout { font: 400 16px/21px var(--font-sans); letter-spacing: -0.02em; }
+.t-subhead { font: 400 15px/20px var(--font-sans); letter-spacing: -0.012em; }
+.t-footnote { font: 400 13px/18px var(--font-sans); letter-spacing: -0.005em; }
+.t-caption { font: 400 12px/16px var(--font-sans); letter-spacing: 0; }
+.t-caption2 { font: 400 11px/13px var(--font-sans); letter-spacing: 0.005em; }
+.t-eyebrow { font: 600 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.t-muted { color: var(--muted); }
+.t-num { font-family: var(--font-rounded); font-variant-numeric: tabular-nums; }
+
+/* Symbols: Lucide (or any stroke set) drawn like SF Symbols, weight-matched to text. */
+svg.lucide, .sym {
+  stroke-width: 1.85px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:where(h1, h2, h3, .t-headline, b, strong, [class*="font-semibold"], [class*="font-bold"]) :is(svg.lucide, .sym) {
+  stroke-width: 2.15px;
+}
+
+/* ── Wallpaper: the light the glass bends ────────────────────────────────── */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+.ambient::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(56% 60% at 10% 6%, rgb(var(--amb-1) / var(--amb-alpha)) 0%, transparent 72%),
+    radial-gradient(50% 54% at 90% 2%, rgb(var(--amb-6) / calc(var(--amb-alpha) * 0.75)) 0%, transparent 70%),
+    radial-gradient(60% 64% at 84% 84%, rgb(var(--amb-3) / calc(var(--amb-alpha) * 0.62)) 0%, transparent 74%),
+    radial-gradient(56% 58% at 14% 94%, rgb(var(--amb-2) / calc(var(--amb-alpha) * 0.66)) 0%, transparent 72%),
+    radial-gradient(70% 55% at 52% 48%, rgb(var(--amb-4) / calc(var(--amb-alpha) * 0.3)) 0%, transparent 78%),
+    radial-gradient(44% 50% at 98% 46%, rgb(var(--amb-5) / calc(var(--amb-alpha) * 0.45)) 0%, transparent 70%);
+  filter: blur(40px);
+  animation: ambient-drift 60s var(--ease-out) infinite alternate;
+}
+.ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--amb-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes ambient-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-1.5%, 2%, 0) scale(1.04); }
+}
+
+/* ═══ Content layer: standard material ═══════════════════════════════════ */
+.surface {
+  position: relative;
+  border-radius: var(--r-card);
+  background-color: var(--material);
+  -webkit-backdrop-filter: blur(var(--material-blur)) saturate(1.7);
+  backdrop-filter: blur(var(--material-blur)) saturate(1.7);
+  box-shadow: var(--material-shadow);
+}
+.surface-inset {
+  border-radius: calc(var(--r-card) - 8px);
+  background-color: var(--fill-4);
+}
+
+/* Grouped inset list (Settings style): rows divided by inset hairlines. */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--r-card);
+  background: var(--material);
+  -webkit-backdrop-filter: blur(var(--material-blur)) saturate(1.7);
+  backdrop-filter: blur(var(--material-blur)) saturate(1.7);
+  overflow: hidden;
+}
+.list-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 11px 16px;
+}
+.list-row + .list-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--row-inset, 16px);
+  border-top: 0.5px solid var(--line);
+}
+a.list-row, button.list-row { color: inherit; text-decoration: none; width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+a.list-row:hover, button.list-row:hover { background: var(--fill-4); }
+
+/* Icon tile: a symbol on a rounded square of one system hue (Settings rows). */
+.icon-tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--tile, var(--accent));
+}
+.icon-tile svg { width: 18px; height: 18px; stroke-width: 2.1px; }
+
+/* Chip in one hue: the tint is mixed per theme so the glyph keeps contrast. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font: 600 13px/1 var(--font-sans);
+  letter-spacing: -0.005em;
+  --hue: var(--accent);
+  background: light-dark(color-mix(in srgb, var(--hue) 14%, var(--surface)), color-mix(in srgb, var(--hue) 22%, var(--surface)));
+  color: light-dark(color-mix(in srgb, var(--hue) 62%, #000), color-mix(in srgb, var(--hue) 72%, #fff));
+}
+
+/* ═══ Navigation layer: Liquid Glass ═════════════════════════════════════
+   Back to front: lensed, lightly frosted backdrop (Chromium gets the true lens
+   from liquid-glass.js as --lg-lens) · adaptive tint · highlight pooling under
+   the light or finger (::before) · specular rim (::after) · inner glow · shadow. */
+.glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--r-panel);
+  background-color: var(--glass-tint);
+  background-image: linear-gradient(180deg, var(--glass-spec-soft), transparent 46%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright)) var(--lg-lens,);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright)) var(--lg-lens,);
+  box-shadow:
+    inset 0 0 0 0.5px var(--glass-edge),
+    inset 0 0 14px -2px var(--glass-inner),
+    var(--glass-shadow);
+  transition:
+    scale var(--dur-bouncy) var(--spring-bouncy),
+    translate var(--dur-gel) var(--spring-gel),
+    box-shadow 0.4s var(--ease-out),
+    background-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out);
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--lg-x, 50%) var(--lg-y, 0%), var(--glass-glow) 0%, transparent var(--lg-glow-r, 70%));
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+.glass[data-lg-hover]::before {
+  opacity: 0.45;
+  transition-duration: 0.25s;
+}
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(var(--lg-light, 135deg), var(--glass-spec) 0%, var(--glass-spec-soft) 22%, var(--glass-spec-low) 50%, var(--glass-spec-soft) 78%, var(--glass-spec) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* Thickness follows size: controls thin, panels thicker, sheets/menus thickest. */
+.glass-control { border-radius: 999px; --glass-blur: 6px; --lg-glow-r: 85%; }
+.glass-raised {
+  border-radius: var(--r-sheet);
+  background-color: var(--glass-tint-thick);
+  box-shadow:
+    inset 0 0 0 0.5px var(--glass-edge),
+    inset 0 0 22px -4px var(--glass-inner),
+    var(--glass-shadow-raised);
+  --glass-blur: 30px;
+}
+/* Clear: only over rich media; never beside Regular. */
+.glass-clear { background-color: var(--glass-tint-clear); }
+/* Clear glass over bright media: ~35% dimming so white content holds. */
+.glass-scrim {
+  background-color: rgb(0 0 0 / 0.34);
+  color: #fff;
+  --glass-edge: rgb(255 255 255 / 0.28);
+  --glass-spec: rgb(255 255 255 / 0.75);
+  --glass-spec-soft: rgb(255 255 255 / 0.16);
+  --glass-spec-low: rgb(0 0 0 / 0.1);
+  --glass-inner: rgb(255 255 255 / 0.12);
+  --glass-glow: rgb(255 255 255 / 0.3);
+}
+/* Tinted glass: the ONE primary action on a screen. The material takes the colour. */
+.glass-tint,
+.glass-danger {
+  color: #fff;
+  --glass-edge: rgb(255 255 255 / 0.3);
+  --glass-spec: rgb(255 255 255 / 0.85);
+  --glass-spec-soft: rgb(255 255 255 / 0.22);
+  --glass-spec-low: rgb(0 0 0 / 0.12);
+  --glass-inner: rgb(255 255 255 / 0.22);
+  --glass-glow: rgb(255 255 255 / 0.45);
+}
+.glass-tint { background-color: color-mix(in oklab, var(--accent-fill) 92%, transparent); }
+.glass-danger { background-color: color-mix(in oklab, var(--danger-fill) 92%, transparent); }
+
+/* Interactive glass: grows under the finger, flexes toward it, glows, springs back. */
+.glass-interactive { cursor: pointer; translate: var(--lg-dx, 0px) var(--lg-dy, 0px); }
+.glass-interactive[data-lg-press],
+.glass-interactive:active {
+  scale: var(--lg-press-scale, 1.05);
+  transition:
+    scale var(--dur-quick) var(--spring-quick),
+    translate 0.12s linear,
+    box-shadow 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out);
+}
+.glass-interactive[data-lg-press]::before,
+.glass-interactive:active::before { opacity: 1; transition-duration: 0.12s; }
+.glass-control.glass-interactive { --lg-press-scale: 1.09; }
+
+/* No glass on glass: inside glass or a card, glass becomes a fill. */
+:is(.glass, .surface, .list) .glass {
+  background-color: var(--fill-3);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+:is(.glass, .surface, .list) .glass::after { display: none; }
+:is(.glass, .surface, .list) .glass::before { --glass-glow: color-mix(in srgb, var(--fg) 10%, transparent); }
+:is(.glass, .surface, .list) .glass-tint { background-color: var(--accent-fill); }
+:is(.glass, .surface, .list) .glass-danger { background-color: var(--danger-fill); }
+:is(.glass, .surface, .list) .glass-interactive[data-lg-press],
+:is(.glass, .surface, .list) .glass-interactive:active {
+  scale: 0.97;
+  filter: brightness(light-dark(0.94, 1.25));
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────
+   <button class="btn glass glass-control glass-interactive">Label</button>
+   <button class="btn glass glass-control glass-interactive glass-tint">Done</button>
+   .btn-icon for a round symbol button. Plain buttons (.btn-plain) are text only. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--fg);
+  font: 600 15px/1 var(--font-sans);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn-sm { height: 34px; padding: 0 14px; font-size: 14px; }
+.btn-lg { height: 52px; padding: 0 26px; font-size: 17px; }
+.btn-icon { width: 44px; padding: 0; }
+.btn-icon.btn-sm { width: 34px; }
+.btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.btn-plain { background: none; color: var(--accent-text); padding: 0 8px; }
+.btn-plain:hover { background: var(--fill-4); }
+.btn-fill { background: var(--fill-3); }
+.btn-fill:hover { background: var(--fill-2); }
+
+/* ── Fields: filled, like a system text field ────────────────────────────── */
+.field {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-control);
+  background-color: var(--fill-3);
+  color: var(--fg);
+  font: 400 17px/22px var(--font-sans);
+  letter-spacing: -0.02em;
+  transition: background-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+textarea.field { height: auto; min-height: 96px; padding: 11px 14px; resize: vertical; }
+.field::placeholder { color: var(--muted); opacity: 0.85; }
+.field:hover:not(:disabled) { background-color: var(--fill-2); }
+.field:focus { outline: none; background-color: var(--fill-4); box-shadow: 0 0 0 3px var(--ring); }
+.field[aria-invalid="true"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 70%, transparent); }
+.search { position: relative; }
+.search .field { padding-left: 38px; border-radius: 999px; }
+.search > svg { position: absolute; left: 13px; top: 50%; width: 18px; height: 18px; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+
+/* ── Scroll edge effect (one per view, only under floating controls) ─────── */
+.scroll-edge-top,
+.scroll-edge-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.scroll-edge-top {
+  top: 0;
+  height: calc(env(safe-area-inset-top, 0px) + 84px);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 70%, transparent), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+.scroll-edge-bottom {
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom, 0px) + 96px);
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 70%, transparent), transparent);
+  -webkit-mask-image: linear-gradient(to top, #000 45%, transparent);
+  mask-image: linear-gradient(to top, #000 45%, transparent);
+}
+
+/* ── Floating toolbar and tab bar ─────────────────────────────────────────── */
+.toolbar {
+  position: sticky;
+  top: 10px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 8px 0 18px;
+  border-radius: 999px;
+}
+.tab-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  z-index: 30;
+  translate: -50% 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: min(420px, calc(100vw - 32px));
+  height: 62px;
+  padding: 4px;
+  box-sizing: border-box;
+  border-radius: 999px;
+}
+.tab-bar > a,
+.tab-bar > button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--fg);
+  font: 600 10px/12px var(--font-sans);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tab-bar > [aria-current="page"],
+.tab-bar > [aria-selected="true"] { color: var(--accent-text); }
+.tab-bar svg { width: 24px; height: 24px; }
+.tab-platter {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n, 4));
+  translate: calc(var(--i, 0) * 100%) 0;
+  border-radius: 999px;
+  background: var(--fill-3);
+}
+.tab-bar[data-ready] .tab-platter { transition: translate var(--dur-gel) var(--spring-gel); }
+
+/* Sidebar selection: a platter whose leading edge moves first. */
+.nav-list { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.nav-list > a {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--fg);
+  font: 500 15px/20px var(--font-sans);
+  text-decoration: none;
+}
+.nav-list > a[aria-current="page"] { color: var(--accent-text); font-weight: 600; }
+.nav-platter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0.5px 0 light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.08));
+}
+.nav-list[data-dir="down"] .nav-platter { transition: bottom var(--dur-snappy) var(--spring-snappy), top var(--dur-smooth) var(--spring-smooth) 0.05s; }
+.nav-list[data-dir="up"] .nav-platter { transition: top var(--dur-snappy) var(--spring-snappy), bottom var(--dur-smooth) var(--spring-smooth) 0.05s; }
+
+/* ── Switch: capsule knob that lifts into a lens while held ──────────────── */
+.lg-switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 64px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-1);
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease-out);
+}
+.lg-switch[aria-checked="true"] { background: var(--sys-green); }
+.lg-switch:disabled { opacity: 0.45; cursor: default; }
+.lg-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 38px;
+  height: 24px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.16), 0 0.5px 1px rgb(0 0 0 / 0.1);
+  transition:
+    translate var(--dur-bouncy) var(--spring-bouncy),
+    scale var(--dur-quick) var(--spring-quick),
+    background-color 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
+}
+.lg-switch[aria-checked="true"]::after { translate: 22px 0; }
+.lg-switch:active:not(:disabled)::after {
+  scale: 1.3 1.42;
+  background: rgb(255 255 255 / 0.16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.6) brightness(1.1);
+  backdrop-filter: blur(1.5px) saturate(1.6) brightness(1.1);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.65), inset 0 1px 1px rgb(255 255 255 / 0.85), inset 0 -1px 2px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.14);
+}
+
+/* ── Segmented control: one platter that slides and swells into a lens ────── */
+.lg-segmented {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--fill-3);
+}
+.lg-segmented > button {
+  position: relative;
+  z-index: 1;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--fg);
+  font: 500 14px/1 var(--font-sans);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lg-segmented > button[aria-checked="true"] { font-weight: 600; }
+.lg-segmented-platter {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: var(--seg-w, 0px);
+  translate: var(--seg-x, 0px) 0;
+  border-radius: 999px;
+  background: light-dark(#fff, #636366);
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 0.5px 1px rgb(0 0 0 / 0.08);
+}
+.lg-segmented[data-ready] .lg-segmented-platter {
+  transition:
+    translate var(--dur-gel) var(--spring-gel),
+    width var(--dur-snappy) var(--spring-snappy),
+    scale var(--dur-bouncy) var(--spring-bouncy),
+    background-color 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out);
+}
+.lg-segmented[data-moving] .lg-segmented-platter {
+  scale: 1.08 1.2;
+  background: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.18));
+  -webkit-backdrop-filter: blur(2px) saturate(1.5);
+  backdrop-filter: blur(2px) saturate(1.5);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.7), inset 0 1px 1px rgb(255 255 255 / 0.9), 0 6px 16px rgb(0 0 0 / 0.14);
+}
+
+/* ── Slider: lens thumb on an elastic track ───────────────────────────────── */
+.lg-slider { --thumb-w: 38px; --pct: 0.5; position: relative; height: 40px; touch-action: none; }
+.lg-slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.lg-slider-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--fill-1);
+  transform-origin: var(--stretch-origin, left) center;
+  scale: var(--stretch-scale, 1) 1;
+  transition: scale var(--dur-gel) var(--spring-gel);
+}
+.lg-slider-fill {
+  height: 100%;
+  width: calc((100% - var(--thumb-w)) * var(--pct) + var(--thumb-w) / 2);
+  border-radius: inherit;
+  background: var(--accent);
+}
+.lg-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - var(--thumb-w)) * var(--pct));
+  width: var(--thumb-w);
+  height: 24px;
+  margin-top: -12px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.16), 0 0.5px 1px rgb(0 0 0 / 0.12);
+  pointer-events: none;
+  translate: var(--stretch, 0px) 0;
+  transition: translate var(--dur-gel) var(--spring-gel), scale var(--dur-quick) var(--spring-quick), background-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.lg-slider[data-active] .lg-slider-thumb {
+  scale: 1.3 1.45;
+  background: rgb(255 255 255 / 0.16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.6) brightness(1.1);
+  backdrop-filter: blur(1.5px) saturate(1.6) brightness(1.1);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.65), inset 0 1px 1px rgb(255 255 255 / 0.85), inset 0 -1px 2px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.14);
+  transition: translate 0.06s linear, scale var(--dur-quick) var(--spring-quick), background-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.lg-slider[data-active] .lg-slider-track { transition: scale 0.06s linear; }
+.lg-slider:has(input:focus-visible) .lg-slider-thumb { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+/* ── Stepper: chevrons in a capsule; the value slides in from its side ───── */
+.lg-stepper { display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 4px; border-radius: 999px; }
+.lg-stepper > button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: none; color: var(--fg); cursor: pointer; }
+.lg-stepper > button:hover { background: var(--fill-3); }
+.lg-stepper > output { min-width: 7ch; text-align: center; font: 600 15px/1 var(--font-sans); overflow: hidden; }
+
+/* ── Appearance switch: day sky to night sky; the sun knob becomes the moon ─ */
+.theme-switch { position: relative; isolation: isolate; flex-shrink: 0; width: 54px; height: 30px; padding: 0; border: 0; overflow: hidden; border-radius: 999px; background: linear-gradient(180deg, #9bd8ff, #5ab8f0); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.14), inset 0 0 0 0.5px rgb(0 0 0 / 0.08); cursor: pointer; }
+.theme-switch::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #151833, #2b2860); opacity: 0; transition: opacity 0.45s var(--ease-out); }
+.theme-switch[aria-checked="true"]::before { opacity: 1; }
+.theme-switch > i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0; translate: 0 6px; transition: opacity 0.4s var(--ease-out), translate var(--dur-bouncy) var(--spring-bouncy); }
+.theme-switch > i:nth-of-type(1) { left: 9px; top: 8px; }
+.theme-switch > i:nth-of-type(2) { left: 16px; top: 18px; width: 1.5px; height: 1.5px; }
+.theme-switch > i:nth-of-type(3) { left: 23px; top: 10px; }
+.theme-switch[aria-checked="true"] > i { opacity: 0.9; translate: 0 0; transition-delay: 0.12s; }
+.theme-switch > span { position: absolute; top: 3px; left: 3px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #f59e0b; box-shadow: 0 2px 6px rgb(0 0 0 / 0.22), inset 0 -1px 2px rgb(0 0 0 / 0.06); transition: translate var(--dur-bouncy) var(--spring-bouncy), scale var(--dur-quick) var(--spring-quick), background-color 0.4s var(--ease-out), color 0.4s var(--ease-out); }
+.theme-switch > span svg { width: 15px; height: 15px; }
+.theme-switch[aria-checked="true"] > span { translate: 24px 0; background: #ececf4; color: #4b4a8a; }
+.theme-switch:active > span { scale: 1.18 1.06; }
+
+/* Redacted placeholder: a soft shimmer. */
+.skeleton { border-radius: 8px; background: linear-gradient(100deg, var(--fill-3) 30%, var(--fill-4) 50%, var(--fill-3) 70%); background-size: 300% 100%; animation: skeleton-shimmer 1.6s var(--ease-out) infinite; }
+@keyframes skeleton-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Progress / meter: a capsule track with a system-hue fill. */
+.meter { height: 6px; border-radius: 999px; background: var(--fill-1); overflow: hidden; }
+.meter > span { display: block; height: 100%; width: calc(var(--pct, 0) * 100%); border-radius: inherit; background: var(--hue, var(--accent)); transition: width var(--dur-smooth) var(--spring-smooth); }
+
+/* ═══ Motion ═════════════════════════════════════════════════════════════
+   Glass materialises (lens and frost build as it grows); it never just fades.
+   Toggle with data-state="open" | "closed" (Radix uses the same attribute). */
+@keyframes lg-materialize {
+  from { opacity: 0; transform: scale(0.88); filter: blur(12px) saturate(1.5); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes lg-dematerialize {
+  from { opacity: 1; transform: none; filter: none; }
+  to { opacity: 0; transform: scale(0.94); filter: blur(8px); }
+}
+@keyframes lg-sheet-in { from { transform: translateY(104%); } to { transform: none; } }
+@keyframes lg-sheet-out { from { transform: none; } to { transform: translateY(104%); } }
+@keyframes lg-drawer-in { from { transform: translateX(104%); } to { transform: none; } }
+@keyframes lg-drawer-out { from { transform: none; } to { transform: translateX(104%); } }
+@keyframes lg-dim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lg-dim-out { from { opacity: 1; } to { opacity: 0; } }
+.lg-pop[data-state="open"] { animation: lg-materialize var(--dur-bouncy) var(--spring-bouncy) both; }
+.lg-pop[data-state="closed"] { animation: lg-dematerialize 0.2s var(--ease-out) both; }
+.lg-dim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.34); }
+.lg-dim[data-state="open"] { animation: lg-dim-in 0.3s var(--ease-out) both; }
+.lg-dim[data-state="closed"] { animation: lg-dim-out 0.2s var(--ease-out) both; }
+@media (max-width: 639px) {
+  .lg-sheet[data-state="open"] { animation: lg-sheet-in var(--dur-smooth) var(--spring-smooth) both; }
+  .lg-sheet[data-state="closed"] { animation: lg-sheet-out 0.28s var(--ease-exit) both; }
+}
+@media (min-width: 640px) {
+  .lg-sheet[data-state="open"] { animation: lg-materialize var(--dur-bouncy) var(--spring-bouncy) both; }
+  .lg-sheet[data-state="closed"] { animation: lg-dematerialize 0.2s var(--ease-out) both; }
+}
+.lg-drawer[data-state="open"] { animation: lg-drawer-in var(--dur-smooth) var(--spring-smooth) both; }
+.lg-drawer[data-state="closed"] { animation: lg-drawer-out 0.26s var(--ease-exit) both; }
+
+/* Symbol effects, after SF Symbols. */
+@keyframes sym-bounce { 0% { transform: scale(1); } 30% { transform: scale(0.82); } 62% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes sym-replace-in { from { opacity: 0; transform: scale(0.5); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes sym-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes sym-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 60% { transform: rotate(9deg); } }
+@keyframes sym-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.sym-bounce { animation: sym-bounce 0.5s var(--ease-out); }
+.sym-replace { animation: sym-replace-in var(--dur-bouncy) var(--spring-bouncy); }
+.sym-pulse { animation: sym-pulse 1.4s ease-in-out infinite; }
+.sym-wiggle { animation: sym-wiggle 0.5s var(--ease-out); transform-origin: 50% 20%; }
+.sym-draw :is(path, line, polyline, circle) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sym-draw 0.5s var(--ease-out) 0.1s forwards; }
+
+/* A value changing in place slides in from the side it came from. */
+@keyframes value-in-next { from { opacity: 0; transform: translateX(14px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes value-in-prev { from { opacity: 0; transform: translateX(-14px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.value-next { animation: value-in-next var(--dur-snappy) var(--spring-snappy); }
+.value-prev { animation: value-in-prev var(--dur-snappy) var(--spring-snappy); }
+
+/* A droplet budding off a control (e.g. a search field's match count). */
+@keyframes lg-bud-in { from { opacity: 0; transform: translateX(12px) scale(0.35, 0.6); filter: blur(4px); } 40% { opacity: 1; } to { opacity: 1; transform: none; filter: none; } }
+.lg-bud { transform-origin: right center; animation: lg-bud-in var(--dur-bouncy) var(--spring-bouncy) both; }
+
+/* Messages, typing dots, voice meter. */
+@keyframes msg-in { from { opacity: 0; transform: translateY(10px) scale(0.94); } to { opacity: 1; transform: none; } }
+.msg-in { animation: msg-in var(--dur-snappy) var(--spring-snappy) both; }
+@keyframes typing-dot { 0%, 60%, 100% { opacity: 0.35; transform: scale(0.85); } 30% { opacity: 1; transform: scale(1); } }
+.typing-dot { animation: typing-dot 1.2s ease-in-out infinite; }
+@keyframes voice-jitter { from { transform: scaleY(0.7); } to { transform: scaleY(1); } }
+.voice-bar { transition: height 90ms linear; animation: voice-jitter 0.45s ease-in-out infinite alternate; }
+
+/* Choices following a bloom out of their button, a beat apart (set --i). */
+@keyframes bloom-item { from { opacity: 0; transform: translateY(-10px) scale(0.7); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.bloom-item { animation: bloom-item var(--dur-bouncy) var(--spring-bouncy) both; animation-delay: calc(var(--i, 0) * 40ms + 40ms); }
+
+/* Entrance for content on load (stagger with --i). */
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise-in { animation: rise-in var(--dur-smooth) var(--spring-smooth) both; animation-delay: calc(var(--i, 0) * 50ms); }
+
+/* Liquid confirm: while a confirmed action runs, liquid floods the button from
+   below and its surface rolls; on success it tops out (add data-done).
+   <button class="btn ..."><span class="liquid-fill"><span class="liquid-rise">
+   <svg viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q25 0 50 10 T100 10 T150 10 T200 10 V20 H0Z"/></svg>
+   </span></span><span style="position:relative">Deleting…</span></button> */
+button:has(> .liquid-fill) { position: relative; overflow: hidden; opacity: 1; }
+.liquid-fill { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.liquid-rise { position: absolute; inset: 0; transform: translateY(22%); transition: transform 2.6s cubic-bezier(0.16, 0.8, 0.3, 1); }
+@starting-style { .liquid-rise { transform: translateY(100%); } }
+.liquid-fill[data-done] .liquid-rise { transform: translateY(-16%); transition: transform var(--dur-quick) var(--spring-quick); }
+.liquid-rise svg { position: absolute; top: -6px; left: 0; width: 200%; height: calc(100% + 12px); fill: rgb(255 255 255 / 0.24); animation: liquid-wave 1.1s linear infinite; }
+@keyframes liquid-wave { to { transform: translateX(-50%); } }
+
+@supports (corner-shape: squircle) {
+  .surface, .list, .glass:not(.glass-control), .glass:not(.glass-control)::before, .glass:not(.glass-control)::after, .field:not(.search .field) {
+    corner-shape: squircle;
+  }
+}
+
+/* ═══ Accessibility ══════════════════════════════════════════════════════ */
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background-color: var(--surface); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-tint { background-color: var(--accent-fill); }
+  .glass-danger { background-color: var(--danger-fill); }
+  .glass-scrim { background-color: rgb(0 0 0 / 0.7); }
+  .surface, .list { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .scroll-edge-top { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(to bottom, var(--bg) 50%, transparent); }
+  .scroll-edge-bottom { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(to top, var(--bg) 50%, transparent); }
+  .ambient::before, .ambient::after { display: none; }
+}
+@media (prefers-contrast: more) {
+  .glass, .surface, .list {
+    background-color: var(--surface);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 45%, transparent);
+  }
+  .glass::before, .glass::after { display: none; }
+  .glass-tint { background-color: var(--accent-fill); }
+  .glass-danger { background-color: var(--danger-fill); }
+  .lg-switch:not([aria-checked="true"]), .lg-segmented, .lg-slider-track, .field { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 55%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .glass-interactive, .glass-interactive[data-lg-press], .glass-interactive:active { scale: none !important; translate: none !important; }
+}
+
+@media print {
+  .ambient, .scroll-edge-top, .scroll-edge-bottom, .tab-bar, .no-print { display: none !important; }
+  html, body { background: #fff; }
+  .glass, .surface, .list { background: #fff; background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border: 1px solid #d7dbe2; }
+  .glass::before, .glass::after { display: none; }
+}

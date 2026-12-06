@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <title>Liquid Glass starter</title>
+  <link rel="stylesheet" href="liquid-glass.css" />
+  <script src="liquid-glass.js" defer></script>
+  <style>
+    /* Page layout only. Everything visual comes from liquid-glass.css. */
+    .page { max-width: 1080px; margin: 0 auto; padding: 16px 20px 120px; }
+    .hero { padding: 56px 4px 28px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card { padding: 20px; }
+    .stack > * + * { margin-top: 12px; }
+    section { margin-top: 36px; }
+    section > h2 { margin: 0 4px 12px; }
+    .stat { font: 600 34px/40px var(--font-rounded); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .theme-switch .moon { display: none; }
+    .theme-switch[aria-checked="true"] .sun { display: none; }
+    .theme-switch[aria-checked="true"] .moon { display: block; }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <main class="page">
+    <!-- Navigation layer: a floating toolbar of Liquid Glass. Title names the screen. -->
+    <header class="toolbar glass">
+      <strong class="t-headline" style="flex:1">Overview</strong>
+      <button class="theme-switch" data-lg="theme" role="switch" aria-label="Dark appearance">
+        <i></i><i></i><i></i>
+        <span>
+          <svg class="lucide sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="lucide moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </span>
+      </button>
+      <button class="btn btn-icon btn-sm glass glass-control glass-interactive" aria-label="Share">
+        <svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v13M16 6l-4-4-4 4M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg>
+      </button>
+      <button class="btn btn-sm glass glass-control glass-interactive glass-tint">
+        <svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M12 5v14"/></svg> Add
+      </button>
+    </header>
+
+    <div class="hero">
+      <p class="t-eyebrow">December 2026</p>
+      <h1 class="t-large-title" style="margin-top:6px">Good evening</h1>
+      <p class="t-callout t-muted" style="margin-top:8px;max-width:52ch">Bold, left-aligned titles; system text styles; one accent, used sparingly. Cards are frosted material. Bars, buttons and the tab bar are Liquid Glass.</p>
+      <div class="row" style="margin-top:20px">
+        <div class="lg-segmented" data-lg="segmented" role="radiogroup" aria-label="Period">
+          <span class="lg-segmented-platter"></span>
+          <button role="radio" aria-checked="true" tabindex="0">Month</button>
+          <button role="radio" aria-checked="false" tabindex="-1">Year</button>
+        </div>
+        <div class="lg-stepper glass glass-control" data-lg="stepper" id="stepper">
+          <button aria-label="Previous month"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m15 18-6-6 6-6"/></svg></button>
+          <output>December 2026</output>
+          <button aria-label="Next month"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content layer: standard material. -->
+    <div class="grid">
+      <article class="surface card rise-in" style="--i:0">
+        <p class="t-subhead t-muted">Income</p>
+        <p class="stat" style="color:var(--success);margin:4px 0 10px">₹1,86,593</p>
+        <span class="chip" style="--hue:var(--sys-green)">↗ +12.3%</span>
+      </article>
+      <article class="surface card rise-in" style="--i:1">
+        <p class="t-subhead t-muted">Expenses</p>
+        <p class="stat" style="margin:4px 0 10px">₹1,35,721</p>
+        <span class="chip" style="--hue:var(--sys-red)">↗ +4.1%</span>
+      </article>
+      <article class="surface card rise-in" style="--i:2">
+        <p class="t-subhead t-muted">Savings goal</p>
+        <p class="stat" style="margin:4px 0 12px">68%</p>
+        <div class="meter" style="--pct:.68;--hue:var(--sys-indigo)"><span></span></div>
+      </article>
+    </div>
+
+    <section>
+      <h2 class="t-title2">Settings</h2>
+      <ul class="list" style="--row-inset:58px">
+        <li class="list-row">
+          <span class="icon-tile" style="--tile:var(--sys-blue)"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg></span>
+          <span style="flex:1">Notifications</span>
+          <button class="lg-switch" data-lg="switch" role="switch" aria-checked="true" aria-label="Notifications"></button>
+        </li>
+        <li class="list-row">
+          <span class="icon-tile" style="--tile:var(--sys-indigo)"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+          <span style="flex:1">Weekly summary</span>
+          <button class="lg-switch" data-lg="switch" role="switch" aria-checked="false" aria-label="Weekly summary"></button>
+        </li>
+        <li class="list-row" style="display:block">
+          <div class="row" style="justify-content:space-between"><span>Speech rate</span><span class="t-subhead t-muted">Normal</span></div>
+          <div class="lg-slider" data-lg="slider"><div class="lg-slider-track"><div class="lg-slider-fill"></div></div><div class="lg-slider-thumb"></div><input type="range" min="0" max="100" value="50" aria-label="Speech rate" /></div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="surface card stack">
+      <h2 class="t-title3">Controls on a card become fills (no glass on glass)</h2>
+      <label class="search"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="field" type="search" placeholder="Search transactions" /></label>
+      <div class="row">
+        <button class="btn glass glass-control glass-interactive">Secondary</button>
+        <button class="btn glass glass-control glass-interactive glass-tint">Primary</button>
+        <button class="btn btn-plain">Plain</button>
+      </div>
+    </section>
+
+    <section class="row">
+      <button class="btn glass glass-control glass-interactive">Glass button</button>
+      <button class="btn glass glass-control glass-interactive glass-tint">Done</button>
+      <span class="chip" style="--hue:var(--sys-orange)">Pending</span>
+      <span class="chip" style="--hue:var(--sys-teal)">Synced</span>
+    </section>
+
+    <p class="t-footnote t-muted" style="margin-top:40px">Scroll: content blurs into the bottom edge under the tab bar (scroll edge effect).</p>
+    <div style="height:40vh"></div>
+  </main>
+
+  <div class="scroll-edge-bottom" aria-hidden="true"></div>
+  <nav class="tab-bar glass" data-lg="tabs" aria-label="Sections">
+    <span class="tab-platter"></span>
+    <a href="#" aria-current="page"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>Overview</a>
+    <a href="#"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg>Activity</a>
+    <a href="#"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/></svg>Analytics</a>
+    <a href="#"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search</a>
+  </nav>
+
+  <script>
+    // Demo: the stepper changes its value with a slide from the side it came from.
+    addEventListener("DOMContentLoaded", () => {
+      const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      let m = 11, y = 2026;
+      const el = document.getElementById("stepper");
+      el.addEventListener("step", (e) => {
+        m += e.detail.dir; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
+        LiquidGlass.stepTo(el, `${months[m]} ${y}`, e.detail.dir);
+      });
+    });
+  </script>
+</body>
+</html>
