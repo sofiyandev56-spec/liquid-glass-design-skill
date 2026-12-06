@@ -1,0 +1,30 @@
+{
+  "title": "Process Scheduling",
+  "theme": "light",
+  "accent": "blue",
+  "footer": "Operating Systems · Unit 2",
+  "slides": [
+    { "layout": "title", "eyebrow": "Operating Systems · Unit 2", "title": "Process Scheduling", "subtitle": "Which ready process gets the CPU next, and how to tell if the choice was good.", "notes": "Open with the question: why does your laptop feel responsive while compiling?" },
+    { "layout": "section", "number": "1", "title": "Why scheduling matters", "subtitle": "While one process waits for I/O, another can use the CPU." },
+    { "layout": "bullets", "title": "Scheduling criteria", "subtitle": "Maximise the first two, minimise the last three", "bullets": [
+      "CPU utilisation: keep the CPU busy",
+      "Throughput: processes completed per unit time",
+      "Turnaround time: from arrival to completion",
+      "Waiting time: time spent in the ready queue",
+      "Response time: from arrival to the first time on the CPU" ] },
+    { "layout": "two-column", "title": "Preemptive or not", "left": { "heading": "Non-preemptive", "hue": "orange", "bullets": ["Runs until it blocks or ends", "Simple, little switching", "FCFS, SJF"] }, "right": { "heading": "Preemptive", "hue": "blue", "bullets": ["The OS can take the CPU back", "Better response time", "Round Robin, SRTF"] } },
+    { "layout": "cards", "title": "Four algorithms", "cards": [
+      { "title": "FCFS", "body": "Arrival order. Simple, but short jobs wait behind long ones.", "hue": "gray", "mark": "F" },
+      { "title": "SJF", "body": "Shortest burst first. Lowest average wait among non-preemptive.", "hue": "green", "mark": "S" },
+      { "title": "Priority", "body": "Highest priority first. Aging stops starvation.", "hue": "orange", "mark": "P" },
+      { "title": "Round Robin", "body": "A time quantum each, then back of the queue.", "hue": "purple", "mark": "R" } ] },
+    { "layout": "stats", "title": "Average waiting time, same four processes", "stats": [
+      { "value": "4.00", "label": "FCFS", "hue": "gray" },
+      { "value": "3.25", "label": "SJF", "hue": "orange" },
+      { "value": "2.25", "label": "SRTF (best)", "hue": "green" },
+      { "value": "4.50", "label": "Round Robin, q = 2", "hue": "purple" } ] },
+    { "layout": "quote", "quote": "If the quantum is very large, Round Robin becomes FCFS. If it is very small, the CPU spends its time switching.", "by": "The quantum rule" },
+    { "layout": "code", "title": "Check it with code", "lang": "Python", "code": "def round_robin(procs, q):\n    t, i, ready, left, done = 0, 0, deque(), {}, {}\n    while len(done) < len(procs):\n        admit(t)\n        p = ready.popleft()\n        run = min(q, left[p]); t += run; left[p] -= run\n        admit(t)\n        if left[p]: ready.append(p)\n        else: done[p] = t\n    return done" },
+    { "layout": "closing", "title": "Questions?", "subtitle": "Next: process synchronisation" }
+  ]
+}

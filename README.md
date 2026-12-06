@@ -2,7 +2,7 @@
 
 An agent skill that makes AI coding agents (Claude Code, Google Antigravity and others that
 read `SKILL.md`) build in the style of Apple's iOS 26 / macOS 26 **Liquid Glass** design:
-websites, PDF study notes and handouts, and slides.
+websites, PDF study notes and handouts, and PowerPoint slides.
 
 It packs the design guidance (Human Interface Guidelines and WWDC25 sessions, paraphrased),
 exact tokens, a tested web kit and a tested print kit, so the agent does not have to research
@@ -12,13 +12,17 @@ them again on every project.
 
 | Path | What it is |
 |---|---|
+| `GUIDE.md` / `GUIDE.pdf` | Everything below in one file, to hand to any agent (or read) before a project |
 | `SKILL.md` | Entry point: when to use it, ten rules, hard-won lessons, workflows |
+| `references/web.md` | Using the web kit, Tailwind 4 / Next.js notes, a table of traps, motion recipes |
 | `references/principles.md` | Distilled design guidance: glass, layout, colour, dark mode, materials, type, motion, icons, accessibility |
 | `references/tokens.md` | Exact colours (iOS 26 system palette, light/dark/increased contrast), materials, type scales for screen, print and slides, radii, springs |
 | `assets/liquid-glass.css` + `liquid-glass.js` | Framework-free web kit: glass, material cards, toolbar, tab bar, switch, segmented control, slider, stepper, theme switch, lens effect in Chromium |
 | `assets/web-starter.html` | Demo page using the kit |
 | `assets/print.css` + `notes-template.html` | PDF notes kit: full-bleed wallpaper, glass cards by kind (definition, example, exam tip…), tables, code, diagrams, light / dark / ink-saver themes |
 | `scripts/html_to_pdf.mjs` | HTML → PDF with headless Chrome (or Playwright) |
+| `scripts/md_to_pdf.mjs` | Markdown → Liquid Glass PDF with cover, contents and glass cards (`npm i marked`) |
+| `scripts/glass_deck.mjs` + `assets/deck-outline.json` | Outline JSON → `.pptx`: Chrome renders the real glass as each slide's background, text stays native and editable (`npm i pptxgenjs`) |
 | `scripts/pdf_to_png.swift` | Renders PDF pages to PNG on macOS, to check the result |
 
 ## Install
@@ -37,7 +41,10 @@ Keep the whole folder: `SKILL.md` loads the files next to it.
 ## Try it
 
 ```bash
-node scripts/html_to_pdf.mjs assets/notes-template.html notes.pdf
+node scripts/html_to_pdf.mjs assets/notes-template.html notes.pdf      # PDF notes
+npm i pptxgenjs marked
+node scripts/glass_deck.mjs assets/deck-outline.json deck.pptx --pdf   # slides
+node scripts/md_to_pdf.mjs GUIDE.md guide.pdf                           # any Markdown
 ```
 
 Open `assets/web-starter.html` over a local server (`python3 -m http.server`) to see the web kit.
@@ -51,7 +58,9 @@ Needs Google Chrome (or Chromium/Edge) for PDFs and Node 18+.
   `system-ui` / Inter elsewhere.
 - **Icons:** the kit uses Lucide-style outline icons (ISC licence), not SF Symbols, which
   may not be used outside Apple platforms.
-- **Not done yet:** a PPTX generator (`glass_deck.mjs`). `SKILL.md` describes the interim approach.
+- **Slides:** the glass panes are part of each slide's background picture (that is how
+  they get real blur); the text on them is native and editable. Change the outline and
+  rebuild to move a pane.
 
 ## Disclaimer
 

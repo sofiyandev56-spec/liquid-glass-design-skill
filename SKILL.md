@@ -13,9 +13,9 @@ Paths below are relative to this skill's folder (`<skill>`).
 
 | Asked for | Start from | Read |
 |---|---|---|
-| Website, web app, dashboard | `assets/web-starter.html` + `assets/liquid-glass.css` + `assets/liquid-glass.js` | `references/principles.md` §1–5, `references/tokens.md` |
-| PDF, notes, handout, report, guide | `assets/notes-template.html` + `assets/print.css`, then `scripts/html_to_pdf.mjs` | `references/tokens.md` §4 (print text styles) |
-| PPT / slides | see "Slides" below | `references/tokens.md` (slide text styles) |
+| Website, web app, dashboard | `assets/web-starter.html` + `assets/liquid-glass.css` + `assets/liquid-glass.js` | `references/web.md`, `references/principles.md` §1–5, `references/tokens.md` |
+| PDF, notes, handout, report, guide | `assets/notes-template.html` + `assets/print.css`, then `scripts/html_to_pdf.mjs`; or write Markdown and run `scripts/md_to_pdf.mjs` | `references/tokens.md` §4 (print text styles) |
+| PPT / slides / presentation | an outline JSON like `assets/deck-outline.json`, then `scripts/glass_deck.mjs` | "Slides" below |
 | Icon, app icon | `references/principles.md` §11–12 | |
 
 `references/principles.md` is the distilled HIG + WWDC guidance (glass, layout, colour, dark
@@ -70,12 +70,27 @@ mode, materials, typography, motion, SF Symbols → Lucide, app icons, accessibi
 
 ## Slides
 
-`scripts/glass_deck.mjs` is not written yet. Until then: build the deck with pptxgenjs (see the
-pptx skill), 16:9, SF Pro Display / Text, slide text styles from tokens.md. Use a wallpaper of
-blooms as the background picture and frosted panes (white ~75%, lit 1pt rim, 0.2–0.28 in
-radius); planned approach: render each slide's wallpaper + glass panes in Chrome with
-liquid-glass.css (`--screenshot`, 1920×1080) as the slide background, and put native
-editable text on top.
+1. Write an outline JSON (copy `assets/deck-outline.json`). Layouts: `title`, `section`,
+   `bullets`, `two-column`, `cards` (2–4), `stats` (2–4), `quote`, `code`, `closing`; every
+   slide may carry `notes`. Theme `light` or `dark`, one `accent` hue, a `footer`.
+2. `npm i pptxgenjs` in the working folder (once), then
+   `node <skill>/scripts/glass_deck.mjs outline.json deck.pptx --pdf`
+3. LOOK at `deck-build/preview-NN.png` (and `qlmanage -t -s 1600 -o . deck.pptx` on macOS
+   for the real first slide). Text is not auto-shrunk: at most 6 bullets of ~80 characters,
+   card bodies ~20 words, 2–4 cards or stats.
+
+Chrome paints the wallpaper and glass panes (the real web kit: blur, lit rim, lens) into
+each slide's background picture; all text and the small hue tiles are native PowerPoint
+objects, so words stay editable. To move a pane, change the outline and rebuild. Fonts are
+SF Pro (install it, or PowerPoint substitutes). `--pdf` also writes a picture PDF of the
+deck for sharing.
+
+## Markdown to PDF
+
+`npm i marked`, then `node <skill>/scripts/md_to_pdf.mjs notes.md notes.pdf --footer "Course · Unit"`.
+`##` headings become numbered sections and contents rows; `> **Definition** …`,
+`> **Example** …`, `> **Exam tip** …`, `> **Watch out** …`, `> **Formula** …`,
+`> **Key idea** …`, `> **Summary** …` become the matching glass cards.
 
 ## Before handing over
 
