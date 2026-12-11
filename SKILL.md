@@ -1,99 +1,159 @@
 ---
 name: apple-design
-description: Apple / iOS 26 "Liquid Glass" design system for everything visual the user asks for — websites, web apps, dashboards, landing pages, PDF notes and handouts (syllabus notes, study guides, reports), slides / PPT / presentations, posters and icons. Use it by DEFAULT whenever the user asks for a website, a PDF, notes, a document to print, a PPT or a presentation, even if they do not mention Apple, glass or a style. It carries the distilled HIG, WWDC25 (219, 356, 220, 359) and WWDC23 10078 guidance, exact tokens, a tested web kit, a tested PDF kit, and hard-won build lessons.
+description: The default design skill for everything visual — websites, web apps, landing pages, dashboards, UI components, animation, PDF notes and handouts, reports, slides / PPT, posters and icons — in Apple's iOS 26 "Liquid Glass" style. Use it by DEFAULT whenever the user asks for any of these, even if they do not mention Apple, glass or a style. Also use it to review or audit a UI or screenshot, to add, fix or review motion and gestures, to make a web app feel native on a phone, and to make a design look hand-built rather than AI-generated. Combines tested web, PDF and slide kits with HIG review lenses, design-engineering and motion craft, and a checker for generic-AI tells.
 ---
 
 # Apple design (Liquid Glass)
 
-Every website, PDF and presentation should look like Apple's iOS 26 / macOS 26 design
-without the user having to ask. Apply this skill unless they ask for a different style.
-Paths below are relative to this skill's folder (`<skill>`).
+Everything visual should look like it was made by a good designer working in Apple's iOS 26 /
+macOS 26 language, without the user having to ask. Apply this unless they ask for another style.
+Paths are relative to this skill's folder (`<skill>`). Open only what the task needs.
 
-## Pick the medium
+## 1. Pick the job
 
 | Asked for | Start from | Read |
 |---|---|---|
-| Website, web app, dashboard | `assets/web-starter.html` + `assets/liquid-glass.css` + `assets/liquid-glass.js` | `references/web.md`, `references/principles.md` §1–5, `references/tokens.md` |
-| PDF, notes, handout, report, guide | `assets/notes-template.html` + `assets/print.css`, then `scripts/html_to_pdf.mjs`; or write Markdown and run `scripts/md_to_pdf.mjs` | `references/tokens.md` §4 (print text styles) |
-| PPT / slides / presentation | an outline JSON like `assets/deck-outline.json`, then `scripts/glass_deck.mjs` | "Slides" below |
-| Icon, app icon | `references/principles.md` §11–12 | |
+| Web app, dashboard, product UI | `assets/web-starter.html` + `assets/liquid-glass.css` + `assets/liquid-glass.js` | `references/web.md`, `references/principles.md` §1–5, `references/tokens.md` |
+| Website, landing page, portfolio, product page | `assets/hero-editorial.html` | **`references/craft.md`**, then the web app row |
+| "Looks AI-made", "make it premium", redesign | audit first, then rebuild | `references/craft.md`, `scripts/slop_check.mjs` |
+| Review or audit a design, screenshot or code | | `references/review/review.md` |
+| Animation, transitions, gestures, drag, sheets | | §4 below, then the one file it routes to |
+| Feels wrong on a phone, PWA | | `references/emil/mobile-native.md` |
+| PDF, notes, handout, report | `assets/notes-template.html` + `assets/print.css`, or Markdown | §6 below, `references/tokens.md` §4 |
+| PPT, slides, presentation | `assets/deck-outline.json` | §7 below |
+| Icon, app icon | | `references/principles.md` §11–12 |
+| SwiftUI or React Native / Expo code | | `references/native/write-swift.md`, `references/native/animate-expo.md` |
+| Flutter, Tauri, Electron | | `references/review/cross-platform.md` |
 
-`references/principles.md` is the distilled HIG + WWDC guidance (glass, layout, colour, dark
-mode, materials, typography, motion, SF Symbols → Lucide, app icons, accessibility).
-`references/tokens.md` holds the exact colours, materials, type scales, radii and springs.
-
-## The ten rules
+## 2. The rules
 
 1. Glass is the **navigation layer** only (toolbars, tab bars, sheets, menus, floating
-   buttons). Content sits on **standard material** (frosted cards). Never glass on glass:
-   things inside a card get fills.
-2. Lensing at the rim, clear centre; glass materialises (scale + blur), never just fades.
-3. Thickness follows size: small controls thin, panels thicker, sheets/menus thickest.
-4. If text behind glass is readable, the glass is too thin: raise blur, then tint.
-5. One accent, used for the primary action only. System hues are fills, not text; mix them
-   toward black (light) / white (dark) for text.
-6. Bold, left-aligned titles; SF type scale; sentence case; numbers in SF Pro Rounded, tabular.
-7. A wallpaper of soft system-hue blooms gives the glass something to bend.
-8. Springs, not easings (smooth / snappy / bouncy / gel / quick in tokens.md); nothing
-   oscillating near 0.2 Hz; honour reduce motion / transparency / increase contrast.
-9. Concentric corners: inner radius = outer radius − padding. Capsules for touch controls.
-10. Light and dark are both first-class; check both before handing anything over.
+   buttons). Content sits on standard material or plain space. Never glass on glass.
+2. Glass **bends at the rim** and stays clear in the centre. Blur alone reads as fog. It needs
+   something behind it worth bending.
+3. Thickness follows size: small controls thin, panels thicker, sheets and menus thickest. If
+   text behind glass is readable, raise blur, then tint.
+4. One accent, for the primary action and status. System hues are fills, not text.
+5. Bold titles, size-specific tracking (tight when large), sentence case, tabular numbers.
+6. Concentric corners: inner radius = outer radius − padding. Capsules for touch controls.
+7. Respond on press, keep motion short and interruptible, and animate nothing used 100 times a
+   day or started from the keyboard.
+8. Light and dark are both first-class. Contrast ≥ 4.5:1. Targets ≥ 44 px. Honour reduced
+   motion, reduced transparency and increased contrast.
+9. **Never invent** a statistic, review, logo, price or spec. Missing facts get a visible
+   placeholder or a question.
+10. Structure must carry information. A card, number, eyebrow, icon or arrow that says nothing
+    is removed.
 
-## Hard-won lessons (do not relearn these)
+## 3. Not looking AI-generated
 
-- **backdrop-filter pair:** write `-webkit-backdrop-filter` FIRST with the same value as the
-  `backdrop-filter` after it. Lightning CSS (Tailwind 4 / Next / Vite) keeps only the last
-  line; the other order shipped with no blur in Chrome, Edge and Firefox.
-- **Lens `url()` goes LAST** in the backdrop-filter list, after the blur, or sharp text leaks
-  through the rim in Chrome.
-- **Turbopack cache** can serve stale CSS: `rm -rf .next/cache/turbopack` and rebuild. Keep one
-  `@layer components` block (Turbopack drops a second).
-- **PDF via Chrome:** `-apple-system` is unknown to Chrome → name the fonts ("SF Pro Text"…).
-  No blurred box-shadows, no gradients with transparency on cards/chips (they become tiled
-  bitmaps that show seams in Preview) — use flat translucent fills with a lit rim. `@page`
-  margin 0 top/sides + fixed `.wallpaper` = full bleed; an 11 mm bottom margin keeps Chrome's
-  page counters; `box-decoration-break: clone` repeats padding on every page. All of this is
-  already in `assets/print.css`.
-- `file://` previews in the app's browser are static snapshots; serve over HTTP to run JS.
+Before designing a page, write: the product's single job, 4–6 colours from its world, the type,
+**one** signature element. If the same plan would suit another product, change it.
 
-## PDF workflow
+Do not ship: arrows on buttons, dots between words, eyebrows everywhere, cream backgrounds, an
+italic accent word, sparkles, card soup, "seamless / elevate / unlock", 01-02-03 on
+non-sequences, pulsing dots, pastel glow blobs, Instrument Serif, coloured left borders, three
+icon cards, a pill over the headline, invented stats, two-word sentences, fade-up on every
+section, dithered photos. Table with replacements and the six-step premium hero:
+`references/craft.md`.
+
+## 4. Motion
+
+Decide in this order: should it move at all (how often is it seen)? what is the purpose? Then:
+
+| Motion | Use |
+|---|---|
+| Press | at once on press-down. Plain controls `scale(0.97)`, 100–160 ms; Liquid Glass controls lift (the kit's `.glass-interactive`) |
+| Enter and exit | `cubic-bezier(0.23, 1, 0.32, 1)`; menus 150–250 ms; sheets and drawers up to 500 ms; exit faster than enter |
+| Move on screen | `cubic-bezier(0.77, 0, 0.175, 1)` |
+| Drag, swipe, flick, anything grabbed | spring, hand off release velocity. Bounce **only** after momentum |
+| Popover, menu | grows from its trigger; never from `scale(0)` |
+
+Animate `transform` and `opacity`. No `ease-in`, no `transition: all`. Hover effects sit inside
+`@media (hover: hover) and (pointer: fine)`.
+
+Route to one file in `references/emil/`:
+
+| Task | File |
+|---|---|
+| Build an animation | `animate.md` (+ `animate-recipes.md`) |
+| Gesture physics, springs, momentum, rubber-banding | `fluid-interfaces.md`, `gestures.md` |
+| Review motion code | `review-animations.md` (+ `review-animations-standards.md`) |
+| Several elements entering together | `choreograph.md` |
+| Janky, dropping frames | `animation-performance.md` |
+| Jumps when interrupted | `interrupt-ui.md` |
+| Too much motion / not enough / audit a codebase | `remove-animations.md`, `find-animation-opportunities.md`, `improve-animations.md` |
+| "What is that effect called?" | `animation-vocabulary.md` |
+| Component polish (popover, tooltip, toast, clip-path) | `design-engineering.md`, `ui-cheatsheet.md` |
+| Content jumping on load | `fix-layout-shift.md` |
+| Stress with long names, empty and huge data | `break-ui.md` |
+| Choosing a library | `pick-ui-library.md`, `ask-sonner.md` |
+| Compare several versions | `prototype.md` |
+| Save the user's corrections as rules | `learn-taste.md` |
+
+## 5. When the sources disagree
+
+This skill merges several authors. In order:
+
+1. The user's request and the project's existing design system.
+2. Accessibility floors (rule 8).
+3. The rules here. The files under `references/emil/` and `references/review/` were written as
+   separate skills: where they say "this skill", read "this file", and where they conflict with
+   this page, this page wins.
+
+Settled conflicts:
+
+- **Wallpaper blooms** (`.ambient`): fine behind app screens, slides and notes, so glass has
+  something to bend. Never behind a marketing hero; use imagery and one directional light.
+- **Springs vs curves:** curves for ordinary enter and exit, springs for anything touched.
+  The kit's `linear()` springs are for its glass controls.
+- **Appearance switch:** websites may offer one (default: follow the system). Native Apple apps
+  should not.
+- **Scroll reveals:** one authored reveal at most, never on every section.
+- **Eyebrows, numbering, dot separators:** allowed in documents and app screens where they carry
+  real information (a date, a unit, an ordered step). The tells are about decoration.
+
+## 6. PDF
 
 1. Copy `assets/print.css` and `assets/notes-template.html` into the output folder.
-2. Replace the content, keeping the parts: cover, contents, cards by kind (`k-def` definition,
-   `k-key` key idea, `k-eg` example, `k-warn` trap, `k-tip` exam tip, `k-formula`, `k-note`,
-   `k-sum`, `k-q`), tables, `pre` code with Xcode colours, SVG figures using the `node`/`bar`/
-   `edge` classes, summary ticks, practice questions with `.answer`.
-3. Set the running footer in the page's `<style>` (see the comment at the top of print.css).
+2. Replace the content, keeping the parts: cover, contents, cards by kind (`k-def`, `k-key`,
+   `k-eg`, `k-warn`, `k-tip`, `k-formula`, `k-note`, `k-sum`, `k-q`), tables, `pre` code, SVG
+   figures (`node`/`bar`/`edge`), summary ticks, practice questions with `.answer`.
+3. Set the running footer in the page's `<style>` (see the top of `assets/print.css`).
 4. `node <skill>/scripts/html_to_pdf.mjs notes.html notes.pdf --png`
-5. LOOK at the page PNGs (`notes-pages/`), fix orphans (`.with-next`, `.new-page`), re-render.
-   Themes: `<html class="dark">` (night reading), `class="paper"` (ink saver), `no-answers`.
+5. LOOK at the page PNGs, fix orphans (`.with-next`, `.new-page`), re-render. Themes:
+   `<html class="dark">`, `class="paper"` (ink saver), `no-answers`.
 
-## Slides
+From Markdown: `npm i marked`, then
+`node <skill>/scripts/md_to_pdf.mjs notes.md notes.pdf --footer "Course · Unit"`. `##` headings
+become numbered sections; `> **Definition** …` (also Example, Exam tip, Watch out, Formula, Key
+idea, Summary) becomes the matching card.
+
+## 7. Slides
 
 1. Write an outline JSON (copy `assets/deck-outline.json`). Layouts: `title`, `section`,
-   `bullets`, `two-column`, `cards` (2–4), `stats` (2–4), `quote`, `code`, `closing`; every
-   slide may carry `notes`. Theme `light` or `dark`, one `accent` hue, a `footer`.
-2. `npm i pptxgenjs` in the working folder (once), then
-   `node <skill>/scripts/glass_deck.mjs outline.json deck.pptx --pdf`
-3. LOOK at `deck-build/preview-NN.png` (and `qlmanage -t -s 1600 -o . deck.pptx` on macOS
-   for the real first slide). Text is not auto-shrunk: at most 6 bullets of ~80 characters,
-   card bodies ~20 words, 2–4 cards or stats.
+   `bullets`, `two-column`, `cards` (2–4), `stats` (2–4), `quote`, `code`, `closing`; any slide
+   may carry `notes`. Theme `light` or `dark`, one `accent`, a `footer`.
+2. `npm i pptxgenjs`, then `node <skill>/scripts/glass_deck.mjs outline.json deck.pptx --pdf`
+3. LOOK at `deck-build/preview-NN.png`. Text is not auto-shrunk: at most 6 bullets of ~80
+   characters, card bodies ~20 words.
 
-Chrome paints the wallpaper and glass panes (the real web kit: blur, lit rim, lens) into
-each slide's background picture; all text and the small hue tiles are native PowerPoint
-objects, so words stay editable. To move a pane, change the outline and rebuild. Fonts are
-SF Pro (install it, or PowerPoint substitutes). `--pdf` also writes a picture PDF of the
-deck for sharing.
+Glass panes are part of each slide's background picture; text stays native and editable.
 
-## Markdown to PDF
+## 8. Build lessons (do not relearn these)
 
-`npm i marked`, then `node <skill>/scripts/md_to_pdf.mjs notes.md notes.pdf --footer "Course · Unit"`.
-`##` headings become numbered sections and contents rows; `> **Definition** …`,
-`> **Example** …`, `> **Exam tip** …`, `> **Watch out** …`, `> **Formula** …`,
-`> **Key idea** …`, `> **Summary** …` become the matching glass cards.
+- Write `-webkit-backdrop-filter` FIRST, then `backdrop-filter`, same value. Lightning CSS
+  keeps only the last line.
+- The lens `url()` goes LAST in the filter list, after the blur.
+- Turbopack can serve stale CSS (`rm -rf .next/cache/turbopack`); keep one `@layer components`.
+- PDF via Chrome: name the fonts (`-apple-system` is unknown); no blurred shadows or
+  transparent gradients on cards (seams in Preview). `assets/print.css` already does this.
+- A later `.btn { color }` beats a single-class tint colour; check tinted buttons in light mode.
+- `file://` previews in an app's browser may be static; serve over HTTP to run JS.
 
-## Before handing over
+## 9. Before handing over
 
-Light and dark checked · contrast ≥ 4.5:1 for text · one accent · no glass on glass ·
-backdrop-filter pairs in the right order · fonts named for print · looked at the rendered
-output, not just the code.
+- Looked at the rendered output, not only the code: 390 px and desktop, light and dark.
+- `node <skill>/scripts/slop_check.mjs <folder>` on web UI (fix, or mark `slop-ok` with a reason).
+- `node <skill>/scripts/contrast.mjs "<text>" "<background>"` for any colour you introduced.
+- No glass on glass, one accent, backdrop-filter pairs in order, every number real.

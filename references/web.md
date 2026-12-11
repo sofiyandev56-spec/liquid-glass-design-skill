@@ -57,7 +57,8 @@ framework app, and the traps that cost real time.
 
 ## 4. Motion recipes
 
-- **Materialise:** scale 0.92 → 1 and blur 8px → 0 with `bouncy`; never a plain fade.
+- **Materialise:** scale 0.92 → 1 and blur 8px → 0 with `snappy` (menus and dialogs carry no
+  momentum, so no visible bounce); never a plain fade.
 - **Selection platter** (segmented, tabs): slide with `snappy`, stretch 6–10% in the
   direction of travel with `gel`.
 - **Press:** scale 1.09 on glass controls, 0.97 on material, with `quick`.

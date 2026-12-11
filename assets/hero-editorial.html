@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Meridian 35</title>
+  <link rel="stylesheet" href="liquid-glass.css" />
+  <script src="liquid-glass.js" defer></script>
+  <!--
+    Product hero, the six steps in references/craft.md §3.
+    "Meridian 35" is a made-up product: replace the name, the drawing and EVERY spec and price
+    with the client's real ones. Never invent a number. Swap the SVG for a transparent PNG/AVIF
+    cut-out, and take the colours from the product.
+  -->
+  <style>
+    :root { --backdrop: #dde1e7; --light: #ffffff; --ink: #14161a; --ink-2: #4a505c; }
+    @media (prefers-color-scheme: dark) { :root:not(.light) { --backdrop: #0d0e12; --light: #333946; --ink: #f2f4f8; --ink-2: #a9b0bd; } }
+    :root.dark { --backdrop: #0d0e12; --light: #333946; --ink: #f2f4f8; --ink-2: #a9b0bd; }
+
+    /* 3. One key light, from the upper left. The product's shadow agrees with it. */
+    body { margin: 0; color: var(--ink); background: radial-gradient(110% 85% at 22% 0%, var(--light), var(--backdrop) 68%) fixed var(--backdrop); }
+    .stage { position: relative; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 72px 0 112px; box-sizing: border-box; }
+    nav { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 20px clamp(20px, 4vw, 48px); font: 600 14px/20px var(--font-sans); }
+    nav a { color: var(--ink-2); margin-left: 24px; padding: 12px 0; }
+
+    /* 1. Monumental type: one word, edge to edge. */
+    h1 { margin: 0; font: 800 clamp(3.5rem, 17.5vw, 19rem)/0.85 var(--font-sans); letter-spacing: -0.045em; white-space: nowrap; }
+
+    /* 2. Break the z-axis: the cut-out sits over the lower part of the word. */
+    .product { position: relative; z-index: 1; width: min(46svh, 62vw); margin-top: -7vw; }
+    .product svg { display: block; width: 100%; filter: drop-shadow(18px 30px 28px rgb(0 0 0 / 0.38)); }
+
+    .lede { margin: 28px 20px 0; max-width: 40ch; text-align: center; color: var(--ink-2); font: 400 17px/26px var(--font-sans); }
+
+    /* 4. Grid and air: a few real specs pinned to the corners. */
+    .specs { margin: 0; }
+    .spec { position: absolute; margin: 0; font: 600 22px/28px var(--font-rounded); font-variant-numeric: tabular-nums; }
+    .spec dt { font: 400 13px/18px var(--font-sans); color: var(--ink-2); }
+    .spec dd { margin: 0; }
+    .tl { top: 88px; left: clamp(20px, 4vw, 48px); }
+    .tr { top: 88px; right: clamp(20px, 4vw, 48px); text-align: right; }
+    .bl { bottom: 32px; left: clamp(20px, 4vw, 48px); }
+    .br { bottom: 32px; right: clamp(20px, 4vw, 48px); text-align: right; }
+
+    /* 5. One glass dock. */
+    .dock { position: fixed; z-index: 2; left: 50%; translate: -50% 0; bottom: max(20px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 20px; padding: 8px 8px 8px 22px; border-radius: 999px; white-space: nowrap; font: 600 15px/20px var(--font-sans); }
+    .dock .price { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+    /* 6. One living moment: the reflection on the front element follows the pointer. */
+    .reflection { transition: translate 600ms cubic-bezier(0.23, 1, 0.32, 1); }
+    @media (prefers-reduced-motion: reduce) { .reflection { transition: none; translate: none !important; } }
+
+    @media (max-width: 720px) {
+      nav a { display: none; }
+      .product { width: 78vw; }
+      .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; margin-top: 32px; text-align: left; }
+      .spec { position: static; text-align: left; }
+      .dock { left: 16px; right: 16px; translate: none; justify-content: space-between; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <nav>
+      <span>Meridian</span>
+      <span><a href="#">Lenses</a><a href="#">Workshop</a><a href="#">Support</a></span>
+    </nav>
+
+    <h1>MERIDIAN</h1>
+
+    <div class="product">
+      <svg viewBox="0 0 400 400" role="img" aria-label="Meridian 35 lens seen from the front">
+        <defs>
+          <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8d939e" /><stop offset=".35" stop-color="#3a3e46" /><stop offset="1" stop-color="#121317" />
+          </linearGradient>
+          <radialGradient id="element" cx=".42" cy=".38" r=".7">
+            <stop offset="0" stop-color="#2b4a7c" /><stop offset=".45" stop-color="#14213c" /><stop offset="1" stop-color="#05070c" />
+          </radialGradient>
+          <clipPath id="front"><circle cx="200" cy="200" r="112" /></clipPath>
+          <path id="engraving" d="M200 66a134 134 0 1 1-.1 0" />
+        </defs>
+        <circle cx="200" cy="200" r="198" fill="url(#metal)" />
+        <circle cx="200" cy="200" r="178" fill="none" stroke="#0b0c0f" stroke-width="22" stroke-dasharray="3 5" />
+        <circle cx="200" cy="200" r="160" fill="#101115" />
+        <text fill="#d5d9e0" font-size="13" font-weight="600" letter-spacing="4"><textPath href="#engraving" startOffset="4%">MERIDIAN 35 mm 1:1.8</textPath></text>
+        <circle cx="200" cy="200" r="124" fill="url(#metal)" />
+        <circle cx="200" cy="200" r="112" fill="url(#element)" />
+        <g clip-path="url(#front)">
+          <circle cx="200" cy="200" r="74" fill="none" stroke="#5b3f8f" stroke-opacity=".55" stroke-width="3" />
+          <circle cx="200" cy="200" r="46" fill="#030408" />
+          <g class="reflection">
+            <ellipse cx="158" cy="150" rx="46" ry="24" transform="rotate(-38 158 150)" fill="#fff" opacity=".34" />
+            <ellipse cx="248" cy="254" rx="16" ry="9" transform="rotate(-38 248 254)" fill="#7fd8c4" opacity=".4" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <p class="lede">A 35 mm prime lens for people who shoot indoors and dislike carrying a flash.</p>
+
+    <dl class="specs">
+      <div class="spec tl"><dt>Focal length</dt><dd>35 mm</dd></div>
+      <div class="spec tr"><dt>Aperture</dt><dd>f/1.8</dd></div>
+      <div class="spec bl"><dt>Weight</dt><dd>305 g</dd></div>
+      <div class="spec br"><dt>Closest focus</dt><dd>24 cm</dd></div>
+    </dl>
+  </main>
+
+  <div class="dock glass">
+    <span>Meridian 35</span>
+    <span class="price">$890</span>
+    <button class="btn glass glass-control glass-interactive glass-tint">Pre-order</button>
+  </div>
+
+  <script>
+    const reflection = document.querySelector(".reflection");
+    if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+      addEventListener("pointermove", (e) => {
+        reflection.style.translate = `${(e.clientX / innerWidth - 0.5) * 40}px ${(e.clientY / innerHeight - 0.5) * 30}px`;
+      }, { passive: true });
+    }
+  </script>
+</body>
+</html>

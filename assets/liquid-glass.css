@@ -137,7 +137,7 @@
   --spring-quick: linear(0, 0.02 2.2%, 0.07 4.4%, 0.139 6.7%, 0.217 8.9%, 0.299 11.1%, 0.381 13.3%, 0.46 15.6%, 0.533 17.8%, 0.601 20%, 0.661 22.2%, 0.715 24.4%, 0.763 26.7%, 0.804 28.9%, 0.839 31.1%, 0.869 33.3%, 0.894 35.6%, 0.915 37.8%, 0.933 40%, 0.948 42.2%, 0.959 44.4%, 0.969 46.7%, 0.977 48.9%, 0.983 51.1%, 0.988 53.3%, 0.991 55.6%, 0.994 57.8%, 0.996 60%, 0.998 62.2%, 1 66.7%, 1);
   --dur-quick: 450ms;
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-exit: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* Forced themes. light-dark() follows color-scheme, so this is all it takes. */
@@ -247,7 +247,7 @@ svg.lucide, .sym {
     radial-gradient(56% 58% at 14% 94%, rgb(var(--amb-2) / calc(var(--amb-alpha) * 0.66)) 0%, transparent 72%),
     radial-gradient(70% 55% at 52% 48%, rgb(var(--amb-4) / calc(var(--amb-alpha) * 0.3)) 0%, transparent 78%),
     radial-gradient(44% 50% at 98% 46%, rgb(var(--amb-5) / calc(var(--amb-alpha) * 0.45)) 0%, transparent 70%);
-  filter: blur(40px);
+  filter: blur(40px); /* slop-ok: wallpaper for app screens so glass has something to bend; never behind a marketing hero */
   animation: ambient-drift 60s var(--ease-out) infinite alternate;
 }
 .ambient::after {
@@ -304,7 +304,7 @@ svg.lucide, .sym {
   border-top: 0.5px solid var(--line);
 }
 a.list-row, button.list-row { color: inherit; text-decoration: none; width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
-a.list-row:hover, button.list-row:hover { background: var(--fill-4); }
+@media (hover: hover) and (pointer: fine) { a.list-row:hover, button.list-row:hover { background: var(--fill-4); } }
 
 /* Icon tile: a symbol on a rounded square of one system hue (Settings rows). */
 .icon-tile {
@@ -399,7 +399,7 @@ a.list-row:hover, button.list-row:hover { background: var(--fill-4); }
   --glass-blur: 30px;
 }
 /* Clear: only over rich media; never beside Regular. */
-.glass-clear { background-color: var(--glass-tint-clear); }
+.glass-clear { background-color: var(--glass-tint-clear); --glass-blur: 2px; } /* sharp, so the rim's bend reads */
 /* Clear glass over bright media: ~35% dimming so white content holds. */
 .glass-scrim {
   background-color: rgb(0 0 0 / 0.34);
@@ -478,6 +478,7 @@ a.list-row:hover, button.list-row:hover { background: var(--fill-4); }
   cursor: pointer;
   user-select: none;
 }
+.btn.glass-tint, .btn.glass-danger { color: var(--on-accent); } /* .btn's --fg would otherwise win */
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn-sm { height: 34px; padding: 0 14px; font-size: 14px; }
 .btn-lg { height: 52px; padding: 0 26px; font-size: 17px; }
@@ -485,9 +486,9 @@ a.list-row:hover, button.list-row:hover { background: var(--fill-4); }
 .btn-icon.btn-sm { width: 34px; }
 .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
 .btn-plain { background: none; color: var(--accent-text); padding: 0 8px; }
-.btn-plain:hover { background: var(--fill-4); }
+@media (hover: hover) and (pointer: fine) { .btn-plain:hover { background: var(--fill-4); } }
 .btn-fill { background: var(--fill-3); }
-.btn-fill:hover { background: var(--fill-2); }
+@media (hover: hover) and (pointer: fine) { .btn-fill:hover { background: var(--fill-2); } }
 
 /* ── Fields: filled, like a system text field ────────────────────────────── */
 .field {
@@ -505,7 +506,7 @@ a.list-row:hover, button.list-row:hover { background: var(--fill-4); }
 }
 textarea.field { height: auto; min-height: 96px; padding: 11px 14px; resize: vertical; }
 .field::placeholder { color: var(--muted); opacity: 0.85; }
-.field:hover:not(:disabled) { background-color: var(--fill-2); }
+@media (hover: hover) and (pointer: fine) { .field:hover:not(:disabled) { background-color: var(--fill-2); } }
 .field:focus { outline: none; background-color: var(--fill-4); box-shadow: 0 0 0 3px var(--ring); }
 .field[aria-invalid="true"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 70%, transparent); }
 .search { position: relative; }
@@ -769,7 +770,7 @@ textarea.field { height: auto; min-height: 96px; padding: 11px 14px; resize: ver
 /* ── Stepper: chevrons in a capsule; the value slides in from its side ───── */
 .lg-stepper { display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 4px; border-radius: 999px; }
 .lg-stepper > button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: none; color: var(--fg); cursor: pointer; }
-.lg-stepper > button:hover { background: var(--fill-3); }
+@media (hover: hover) and (pointer: fine) { .lg-stepper > button:hover { background: var(--fill-3); } }
 .lg-stepper > output { min-width: 7ch; text-align: center; font: 600 15px/1 var(--font-sans); overflow: hidden; }
 
 /* ── Appearance switch: day sky to night sky; the sun knob becomes the moon ─ */
@@ -812,7 +813,7 @@ textarea.field { height: auto; min-height: 96px; padding: 11px 14px; resize: ver
 @keyframes lg-drawer-out { from { transform: none; } to { transform: translateX(104%); } }
 @keyframes lg-dim-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lg-dim-out { from { opacity: 1; } to { opacity: 0; } }
-.lg-pop[data-state="open"] { animation: lg-materialize var(--dur-bouncy) var(--spring-bouncy) both; }
+.lg-pop[data-state="open"] { animation: lg-materialize var(--dur-snappy) var(--spring-snappy) both; }
 .lg-pop[data-state="closed"] { animation: lg-dematerialize 0.2s var(--ease-out) both; }
 .lg-dim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.34); }
 .lg-dim[data-state="open"] { animation: lg-dim-in 0.3s var(--ease-out) both; }
@@ -822,11 +823,14 @@ textarea.field { height: auto; min-height: 96px; padding: 11px 14px; resize: ver
   .lg-sheet[data-state="closed"] { animation: lg-sheet-out 0.28s var(--ease-exit) both; }
 }
 @media (min-width: 640px) {
-  .lg-sheet[data-state="open"] { animation: lg-materialize var(--dur-bouncy) var(--spring-bouncy) both; }
+  .lg-sheet[data-state="open"] { animation: lg-materialize var(--dur-snappy) var(--spring-snappy) both; }
   .lg-sheet[data-state="closed"] { animation: lg-dematerialize 0.2s var(--ease-out) both; }
 }
 .lg-drawer[data-state="open"] { animation: lg-drawer-in var(--dur-smooth) var(--spring-smooth) both; }
 .lg-drawer[data-state="closed"] { animation: lg-drawer-out 0.26s var(--ease-exit) both; }
+
+/* No tap delay or double-tap zoom on controls. */
+button, a, [role="button"], summary { touch-action: manipulation; }
 
 /* Symbol effects, after SF Symbols. */
 @keyframes sym-bounce { 0% { transform: scale(1); } 30% { transform: scale(0.82); } 62% { transform: scale(1.14); } 100% { transform: scale(1); } }

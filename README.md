@@ -8,6 +8,17 @@ It packs the design guidance (Human Interface Guidelines and WWDC25 sessions, pa
 exact tokens, a tested web kit and a tested print kit, so the agent does not have to research
 them again on every project.
 
+Version 2 merges three skills into one:
+
+| From | Brings |
+|---|---|
+| This project | Liquid Glass web, PDF and slide kits, tokens, distilled HIG and WWDC guidance |
+| [emilkowalski/skills](https://github.com/emilkowalski/skills) (MIT) | Motion, gestures, animation review and performance, mobile polish, SwiftUI and Expo |
+| [dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill) (MIT) | Design review method, code audit, cross-platform translation, contrast maths |
+
+It also adds a guide to making a site look designed rather than AI-generated, a checker for
+the common tells, and an editorial product hero. See [NOTICE.md](NOTICE.md).
+
 ## What's inside
 
 | Path | What it is |
@@ -24,6 +35,11 @@ them again on every project.
 | `scripts/md_to_pdf.mjs` | Markdown → Liquid Glass PDF with cover, contents and glass cards (`npm i marked`) |
 | `scripts/glass_deck.mjs` + `assets/deck-outline.json` | Outline JSON → `.pptx`: Chrome renders the real glass as each slide's background, text stays native and editable (`npm i pptxgenjs`) |
 | `scripts/pdf_to_png.swift` | Renders PDF pages to PNG on macOS, to check the result |
+| `references/craft.md` + `assets/hero-editorial.html` | The 20 tells of an AI-built site, a six-step premium hero, real glass versus blur |
+| `scripts/slop_check.mjs` | Flags those tells and the worst motion mistakes in HTML, CSS and component files |
+| `scripts/contrast.mjs` | WCAG contrast for text and background pairs |
+| `references/review/` | Design review lenses, code audit, cross-platform translation, glass checklist |
+| `references/emil/`, `references/native/` | Motion and interaction craft, SwiftUI and Expo |
 
 ## Install
 
@@ -65,8 +81,10 @@ Needs Google Chrome (or Chromium/Edge) for PDFs and Node 18+.
 ## Disclaimer
 
 This is an independent project. It is not affiliated with, endorsed by or sponsored by Apple
-Inc. Apple, iOS, macOS, SF Pro and Liquid Glass are trademarks of Apple Inc. The guidance in
-`references/` is written in our own words from public Apple documentation and talks.
+Inc. Apple, iOS, macOS, SF Pro and Liquid Glass are trademarks of Apple Inc. Our own guidance
+in `references/` is written in our own words from public Apple documentation and talks; the
+files under `references/emil/`, `native/` and `review/` are their authors' (see
+[NOTICE.md](NOTICE.md)). No copy of Apple's guideline pages is included.
 
 ## License
 
