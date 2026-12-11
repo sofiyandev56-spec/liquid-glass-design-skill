@@ -65,7 +65,9 @@ A page with no tells can still be anonymous. For a product or brand hero
    follows the pointer). Everything else is still. Off under reduced motion.
 
 These are techniques, not a palette. The videos show them on near-black with an acid accent,
-which is itself becoming a template. Take colour from §1.
+which is itself becoming a template. Take colour from §1. Where a brand already has an identity
+the user wants kept, it wins. Without a product, use the brand's own object (logo, interface,
+photograph) and never invent specifications to fill the corners.
 
 On phones the type stays huge, specs move below the product, and the dock spans the bottom.
 
@@ -81,6 +83,7 @@ what is behind it at the rim and stays sharp enough to show it.
 - Over imagery or giant type use `.glass.glass-clear`: it barely blurs, so the bend reads.
   Regular glass blurs by design for legibility, and its bend is faint.
 - To check: put wide stripes (about 50 px) behind a clear panel. Lines should curve at the rim.
+- For one showpiece, add `.glass-prism` for a colour fringe at the rim (`web.md` §1).
 - A ray-traced WebGL glass object can be a hero's "one living moment". It is not in the kit,
   and it is never how ordinary controls are drawn.
 

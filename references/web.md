@@ -32,6 +32,13 @@ framework app, and the traps that cost real time.
   `spring(duration, bounce)` returning `{easing, duration}` for the Web Animations API,
   `stepTo(el, text, dir)`, and `lensSupported()`.
 
+- **Rim colour split** (`.glass-prism`, opt-in): the lens bends red, green and blue by
+  different amounts, so the rim shows a prism fringe like real glass while the centre is
+  unchanged. It only reads with little blur (set `--glass-blur` near 0.5–4px over busy
+  media), so keep it to one showpiece element and keep text on it large. Chromium only,
+  like the lens; elsewhere it falls back to ordinary glass. It costs three displacement
+  passes, so do not put it on anything that scrolls or animates continuously.
+
 ## 2. Tailwind 4 / Next.js
 
 - Put the tokens in `:root` (from `tokens.md`) and map them in `@theme` so `bg-material`,

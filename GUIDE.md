@@ -224,7 +224,9 @@ A page with no tells can still be anonymous. For a product or brand hero
    follows the pointer). Everything else is still. Off under reduced motion.
 
 These are techniques, not a palette. The videos show them on near-black with an acid accent,
-which is itself becoming a template. Take colour from §1.
+which is itself becoming a template. Take colour from §1. Where a brand already has an identity
+the user wants kept, it wins. Without a product, use the brand's own object (logo, interface,
+photograph) and never invent specifications to fill the corners.
 
 On phones the type stays huge, specs move below the product, and the dock spans the bottom.
 
@@ -240,6 +242,7 @@ what is behind it at the rim and stays sharp enough to show it.
 - Over imagery or giant type use `.glass.glass-clear`: it barely blurs, so the bend reads.
   Regular glass blurs by design for legibility, and its bend is faint.
 - To check: put wide stripes (about 50 px) behind a clear panel. Lines should curve at the rim.
+- For one showpiece, add `.glass-prism` for a colour fringe at the rim (`web.md` §1).
 - A ray-traced WebGL glass object can be a hero's "one living moment". It is not in the kit,
   and it is never how ordinary controls are drawn.
 
@@ -287,6 +290,13 @@ framework app, and the traps that cost real time.
 - `window.LiquidGlass` exposes `start`, `wireAll(scope)` (call after inserting markup),
   `spring(duration, bounce)` returning `{easing, duration}` for the Web Animations API,
   `stepTo(el, text, dir)`, and `lensSupported()`.
+
+- **Rim colour split** (`.glass-prism`, opt-in): the lens bends red, green and blue by
+  different amounts, so the rim shows a prism fringe like real glass while the centre is
+  unchanged. It only reads with little blur (set `--glass-blur` near 0.5–4px over busy
+  media), so keep it to one showpiece element and keep text on it large. Chromium only,
+  like the lens; elsewhere it falls back to ordinary glass. It costs three displacement
+  passes, so do not put it on anything that scrolls or animates continuously.
 
 ### 2. Tailwind 4 / Next.js
 

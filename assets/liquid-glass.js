@@ -174,7 +174,8 @@
       if (w < 8 || h < 8) return drop(el);
       const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, Math.min(w, h) / 2);
       const { bezel, strength } = lensFor(el, w, h);
-      const key = `${w}x${h}r${Math.round(r)}b${Math.round(bezel)}s${strength}`;
+      const prism = el.classList.contains("glass-prism"); // opt-in colour split at the rim
+      const key = `${w}x${h}r${Math.round(r)}b${Math.round(bezel)}s${strength}${prism ? "p" : ""}`;
       if (assigned.get(el) === key) return;
       drop(el);
       let f = filters.get(key);
@@ -186,9 +187,27 @@
         for (const [k, v] of Object.entries({ id, x: "0", y: "0", width: String(w), height: String(h), filterUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" })) node.setAttribute(k, v);
         const fe = document.createElementNS(SVG_NS, "feImage");
         for (const [k, v] of Object.entries({ href: map.href, x: "0", y: "0", width: String(w), height: String(h), preserveAspectRatio: "none", result: "lens" })) fe.setAttribute(k, v);
-        const shift = document.createElementNS(SVG_NS, "feDisplacementMap");
-        for (const [k, v] of Object.entries({ in: "SourceGraphic", in2: "lens", scale: String(map.scale), xChannelSelector: "R", yChannelSelector: "G" })) shift.setAttribute(k, v);
-        node.append(fe, shift);
+        const add = (tag, attrs) => {
+          const n = document.createElementNS(SVG_NS, tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+          node.append(n);
+        };
+        const displace = (scale, result) => add("feDisplacementMap", { in: "SourceGraphic", in2: "lens", scale: String(scale), xChannelSelector: "R", yChannelSelector: "G", ...(result && { result }) });
+        node.append(fe);
+        if (prism) {
+          // Dispersion: bend red, green and blue by slightly different amounts, keep one
+          // channel from each pass, then add them back. Flat areas recombine unchanged.
+          [["r", 1.35, "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"],
+           ["g", 1, "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"],
+           ["b", 0.65, "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"]].forEach(([c, k, values]) => {
+            displace(map.scale * k, `d${c}`);
+            add("feColorMatrix", { in: `d${c}`, type: "matrix", values, result: c });
+          });
+          add("feBlend", { in: "r", in2: "g", mode: "screen", result: "rg" });
+          add("feBlend", { in: "rg", in2: "b", mode: "screen" });
+        } else {
+          displace(map.scale);
+        }
         defs.append(node);
         f = { id, node, users: 0 };
         filters.set(key, f);
