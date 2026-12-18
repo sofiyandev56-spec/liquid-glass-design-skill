@@ -1,6 +1,6 @@
 # Notice
 
-This skill combines our own work with two MIT-licensed projects. Their licence texts are in
+This skill combines our own work with three MIT-licensed projects. Their licence texts are in
 `licenses/`, and each imported file names its source and commit in its first line.
 
 ## emilkowalski/skills
@@ -26,6 +26,19 @@ This skill combines our own work with two MIT-licensed projects. Their licence t
 
 To review against Apple's wording, you may keep your own local copy of those pages in
 `references/hig/`. The folder is git-ignored.
+
+## zerowing/liquid-glass
+
+<https://github.com/MuhammadaliMS/liquid-glass> (demo: zerowing.in/glass), tag `v1.1.1`, commit
+`32cd7f8`, MIT, © 2026 zerowing.
+
+- `assets/vendor/zerowing-liquid-glass.js`: the built `dist/liquid-glass.js`, unmodified, with a
+  one-line attribution comment added at the top.
+- `assets/vendor/backdrops/*.webp`: the demo site's backdrop images.
+- `references/webgl-glass.md` and `assets/glass-scene-starter.html` are ours, written from its
+  README and source.
+- To update: build or download a newer tagged `dist/liquid-glass.js`, read it, replace the file
+  and bump the version here and in the reference.
 
 ## Videos
 

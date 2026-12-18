@@ -8,13 +8,14 @@ It packs the design guidance (Human Interface Guidelines and WWDC25 sessions, pa
 exact tokens, a tested web kit and a tested print kit, so the agent does not have to research
 them again on every project.
 
-Version 2 merges three skills into one:
+Version 2 merges three skills and one component into one:
 
 | From | Brings |
 |---|---|
 | This project | Liquid Glass web, PDF and slide kits, tokens, distilled HIG and WWDC guidance |
 | [emilkowalski/skills](https://github.com/emilkowalski/skills) (MIT) | Motion, gestures, animation review and performance, mobile polish, SwiftUI and Expo |
 | [dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill) (MIT) | Design review method, code audit, cross-platform translation, contrast maths |
+| [zerowing liquid-glass](https://github.com/MuhammadaliMS/liquid-glass) (MIT) | Ray-traced WebGL glass for websites: the `<liquid-glass>` component and its backdrops |
 
 It also adds a guide to making a site look designed rather than AI-generated, a checker for
 the common tells, and an editorial product hero. See [NOTICE.md](NOTICE.md).
@@ -28,6 +29,7 @@ the common tells, and an editorial product hero. See [NOTICE.md](NOTICE.md).
 | `references/web.md` | Using the web kit, Tailwind 4 / Next.js notes, a table of traps, motion recipes |
 | `references/principles.md` | Distilled design guidance: glass, layout, colour, dark mode, materials, type, motion, icons, accessibility |
 | `references/tokens.md` | Exact colours (iOS 26 system palette, light/dark/increased contrast), materials, type scales for screen, print and slides, radii, springs |
+| `references/webgl-glass.md` + `assets/glass-scene-starter.html` | **The default glass for websites:** zerowing's ray-traced `<liquid-glass>` web component (vendored in `assets/vendor/`, MIT), how to map Apple's material onto it, accessibility additions, Next.js recipe, traps |
 | `assets/liquid-glass.css` + `liquid-glass.js` | Framework-free web kit: glass, material cards, toolbar, tab bar, switch, segmented control, slider, stepper, theme switch, lens effect in Chromium |
 | `assets/web-starter.html` | Demo page using the kit |
 | `assets/print.css` + `notes-template.html` | PDF notes kit: full-bleed wallpaper, glass cards by kind (definition, example, exam tip…), tables, code, diagrams, light / dark / ink-saver themes |
@@ -63,7 +65,7 @@ node scripts/glass_deck.mjs assets/deck-outline.json deck.pptx --pdf   # slides
 node scripts/md_to_pdf.mjs GUIDE.md guide.pdf                           # any Markdown
 ```
 
-Open `assets/web-starter.html` over a local server (`python3 -m http.server`) to see the web kit.
+Open `assets/glass-scene-starter.html` and `assets/web-starter.html` over a local server (`python3 -m http.server` in `assets/`) to see the WebGL glass and the CSS kit.
 
 Needs Google Chrome (or Chromium/Edge) for PDFs and Node 18+.
 

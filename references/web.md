@@ -3,6 +3,11 @@
 How to use `assets/liquid-glass.css` and `assets/liquid-glass.js` in a plain page or a
 framework app, and the traps that cost real time.
 
+On websites, glass over a hero image, video or other backdrop is drawn by `<liquid-glass>`
+(ray-traced WebGL): see `webgl-glass.md`. This kit covers the rest: glass that must show the
+live page (sticky bars over scrolling content, menus, sheets), material, and the controls'
+wiring.
+
 ## 1. Page anatomy
 
 ```html

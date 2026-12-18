@@ -84,8 +84,13 @@ what is behind it at the rim and stays sharp enough to show it.
   Regular glass blurs by design for legibility, and its bend is faint.
 - To check: put wide stripes (about 50 px) behind a clear panel. Lines should curve at the rim.
 - For one showpiece, add `.glass-prism` for a colour fringe at the rim (`web.md` §1).
-- A ray-traced WebGL glass object can be a hero's "one living moment". It is not in the kit,
-  and it is never how ordinary controls are drawn.
+- **On websites the real thing is `<liquid-glass>`** (`webgl-glass.md`): ray-traced slabs that
+  magnify and flip the backdrop at the rim, in every browser. It is the default for nav bars,
+  buttons and controls over a hero image or video. The CSS lens above remains for glass that
+  must show the live page (sticky bars over content, menus, sheets).
+- Its scene paints its own backdrop, so the backdrop *is* the design: the product's photograph
+  or video, dimmed with `dim` until white text passes contrast. The default rainbow `aurora`
+  on a marketing hero is T11 by another name.
 
 ## 5. Copy
 

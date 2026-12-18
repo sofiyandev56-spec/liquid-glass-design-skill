@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Lido</title>
+  <link rel="stylesheet" href="liquid-glass.css" />
+  <script src="liquid-glass.js" defer></script>
+  <script type="module" src="vendor/zerowing-liquid-glass.js"></script>
+  <!--
+    Website starter: ray-traced glass in the hero (<liquid-glass>, references/webgl-glass.md),
+    the CSS kit for the content below it. "Lido" is a made-up outdoor pool: replace the name,
+    the copy, the photo and the hours with the client's real ones. Never invent a number.
+    Serve over HTTP (python3 -m http.server): from file:// the photo cannot load into WebGL.
+  -->
+  <style>
+    :root { --accent-rgb: 42 91 215; }  /* cobalt from the pool tiles in the photo */
+
+    /* Over a bright photo the glass catches a milky highlight, so white labels need a neutral
+       dark tint on every glass element. The primary action carries the accent instead. */
+    liquid-glass [glass] { --glass-tint: rgb(8 24 52 / .34); }
+
+    /* The scene. White text sits on glass and on a dimmed photo. */
+    .hero { height: 100svh; min-height: 560px; font-family: var(--font-sans); background: #123a5c; } /* the photo's average, shown while the glass fades in */
+    .hero-inner { position: relative; height: 100%; display: grid; place-items: center; padding: 96px 20px 48px; box-sizing: border-box; text-align: center; }
+
+    /* Glass elements: transparent, real padding and radius. The component draws the glass. */
+    .nav { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 16px; right: 16px; max-width: 1040px; margin: 0 auto;
+           height: 56px; border-radius: 999px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 24px;
+           --glass-depth: .8; }
+    .nav .name { font: 700 19px/24px var(--font-sans); letter-spacing: -0.02em; }
+    .nav ul { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; color: inherit; text-decoration: none; font: 500 15px/20px var(--font-sans); }
+
+    h1 { margin: 0; font: 700 clamp(2.75rem, 8vw, 6rem)/0.95 var(--font-sans); letter-spacing: -0.04em; text-wrap: balance; }
+    .lede { margin: 20px auto 0; max-width: 34ch; font: 400 clamp(17px, 2vw, 21px)/1.4 var(--font-sans); text-wrap: pretty; }
+
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border: 0; border-radius: 999px;
+           background: transparent; color: inherit; text-decoration: none; font: 600 17px/22px var(--font-sans); cursor: pointer; }
+    .btn.primary { --glass-tint: rgb(var(--accent-rgb) / .6); }
+
+    /* Segmented control: the track is glass, the selection is a fill inside it (not more glass). */
+    .segmented { display: inline-flex; gap: 2px; margin-top: 28px; padding: 4px; border-radius: 999px; --glass-depth: .7; }
+    .segmented button { min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: 500 15px/20px var(--font-sans); cursor: pointer; }
+    .segmented button[aria-pressed="true"] { background: rgb(255 255 255 / .26); font-weight: 600; }
+
+    .hero :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+    @media (prefers-reduced-transparency: reduce) { liquid-glass [glass] { background: rgb(28 28 30 / .94); } }
+    @media (prefers-contrast: more) { liquid-glass [glass] { --glass-frost: 1; outline: 1px solid rgb(255 255 255 / .75); } }
+    @media (max-width: 640px) { .nav ul li:not(:last-child) { display: none; } }
+
+    /* Content below the hero: standard material from the CSS kit, never glass. */
+    main { max-width: 720px; margin: 0 auto; padding: 72px 20px 96px; }
+    main h2 { margin: 0 0 16px; font: 700 28px/34px var(--font-sans); letter-spacing: -0.02em; }
+    .placeholder { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <liquid-glass class="hero" backdrop="vendor/backdrops/pool.webp" dim=".45">
+    <div class="hero-inner">
+      <nav glass class="nav" aria-label="Main">
+        <span class="name">Lido</span>
+        <ul>
+          <li><a href="#hours">Hours</a></li>
+          <li><a href="#lessons">Lessons</a></li>
+          <li><a href="#visit">Visit</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <h1>Swim outside, all year.</h1>
+        <p class="lede">Book a lane at the heated outdoor pool, then just turn up with a towel.</p>
+        <div class="segmented" glass role="group" aria-label="Booking type">
+          <button type="button" aria-pressed="true">Lane swim</button>
+          <button type="button" aria-pressed="false">Lessons</button>
+          <button type="button" aria-pressed="false">Family</button>
+        </div>
+        <div class="actions">
+          <a glass class="btn primary" href="#book">Book a lane</a>
+          <a glass class="btn" href="#hours">Opening hours</a>
+        </div>
+      </div>
+    </div>
+  </liquid-glass>
+
+  <main>
+    <section id="hours" class="surface" style="padding: 24px; border-radius: 26px;">
+      <h2>Opening hours</h2>
+      <p class="placeholder">[The client's real opening hours go here.]</p>
+    </section>
+  </main>
+
+  <script>
+    for (const group of document.querySelectorAll('.segmented')) {
+      group.addEventListener('click', (event) => {
+        const pick = event.target.closest('button');
+        if (!pick) return;
+        for (const button of group.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button === pick));
+      });
+    }
+  </script>
+</body>
+</html>

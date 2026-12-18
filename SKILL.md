@@ -1,6 +1,6 @@
 ---
 name: apple-design
-description: The default design skill for everything visual — websites, web apps, landing pages, dashboards, UI components, animation, PDF notes and handouts, reports, slides / PPT, posters and icons — in Apple's iOS 26 "Liquid Glass" style. Use it by DEFAULT whenever the user asks for any of these, even if they do not mention Apple, glass or a style. Also use it to review or audit a UI or screenshot, to add, fix or review motion and gestures, to make a web app feel native on a phone, and to make a design look hand-built rather than AI-generated. Combines tested web, PDF and slide kits with HIG review lenses, design-engineering and motion craft, and a checker for generic-AI tells.
+description: The default design skill for everything visual — websites, web apps, landing pages, dashboards, UI components, animation, PDF notes and handouts, reports, slides / PPT, posters and icons — in Apple's iOS 26 "Liquid Glass" style. Use it by DEFAULT whenever the user asks for any of these, even if they do not mention Apple, glass or a style. Also use it to review or audit a UI or screenshot, to add, fix or review motion and gestures, to make a web app feel native on a phone, and to make a design look hand-built rather than AI-generated. Combines tested web, PDF and slide kits (websites get ray-traced WebGL glass via the <liquid-glass> component) with HIG review lenses, design-engineering and motion craft, and a checker for generic-AI tells.
 ---
 
 # Apple design (Liquid Glass)
@@ -13,8 +13,8 @@ Paths are relative to this skill's folder (`<skill>`). Open only what the task n
 
 | Asked for | Start from | Read |
 |---|---|---|
-| Web app, dashboard, product UI | `assets/web-starter.html` + `assets/liquid-glass.css` + `assets/liquid-glass.js` | `references/web.md`, `references/principles.md` §1–5, `references/tokens.md` |
-| Website, landing page, portfolio, product page | `assets/hero-editorial.html` | **`references/craft.md`**, then the web app row |
+| Website, landing page, portfolio, product page | `assets/glass-scene-starter.html` (ray-traced `<liquid-glass>` hero); `assets/hero-editorial.html` for a product cut-out hero | **`references/webgl-glass.md`**, **`references/craft.md`**, then the web app row |
+| Web app, dashboard, product UI | `assets/web-starter.html` + `assets/liquid-glass.css` + `assets/liquid-glass.js`; a `<liquid-glass>` scene wherever glass sits over an image or video | `references/web.md`, `references/webgl-glass.md` §2, `references/principles.md` §1–5, `references/tokens.md` |
 | "Looks AI-made", "make it premium", redesign | audit first, then rebuild | `references/craft.md`, `scripts/slop_check.mjs` |
 | Review or audit a design, screenshot or code | | `references/review/review.md` |
 | Animation, transitions, gestures, drag, sheets | | §4 below, then the one file it routes to |
@@ -30,7 +30,10 @@ Paths are relative to this skill's folder (`<skill>`). Open only what the task n
 1. Glass is the **navigation layer** only (toolbars, tab bars, sheets, menus, floating
    buttons). Content sits on standard material or plain space. Never glass on glass.
 2. Glass **bends at the rim** and stays clear in the centre. Blur alone reads as fog. It needs
-   something behind it worth bending.
+   something behind it worth bending. **On websites, draw it with `<liquid-glass>`**, the
+   ray-traced WebGL component (`references/webgl-glass.md`), over a real photo, video or the
+   product-coloured aurora. Use the CSS kit only where glass must show live page content
+   (sticky bars over scrolling content, menus, sheets) and in PDFs and slides.
 3. Thickness follows size: small controls thin, panels thicker, sheets and menus thickest. If
    text behind glass is readable, raise blur, then tint.
 4. One accent, for the primary action and status. System hues are fills, not text.
@@ -63,7 +66,7 @@ Decide in this order: should it move at all (how often is it seen)? what is the 
 
 | Motion | Use |
 |---|---|
-| Press | at once on press-down. Plain controls `scale(0.97)`, 100–160 ms; Liquid Glass controls lift (the kit's `.glass-interactive`) |
+| Press | at once on press-down. Plain controls `scale(0.97)`, 100–160 ms; Liquid Glass controls swell on a spring (built into `<liquid-glass>`; `.glass-interactive` in the CSS kit) |
 | Enter and exit | `cubic-bezier(0.23, 1, 0.32, 1)`; menus 150–250 ms; sheets and drawers up to 500 ms; exit faster than enter |
 | Move on screen | `cubic-bezier(0.77, 0, 0.175, 1)` |
 | Drag, swipe, flick, anything grabbed | spring, hand off release velocity. Bounce **only** after momentum |
@@ -105,6 +108,13 @@ Settled conflicts:
 
 - **Wallpaper blooms** (`.ambient`): fine behind app screens, slides and notes, so glass has
   something to bend. Never behind a marketing hero; use imagery and one directional light.
+  The same goes for `<liquid-glass>`'s `aurora` backdrop: a marketing scene gets the product's
+  photo or video; the aurora, recoloured with `colors`, is for app screens and demos.
+- **Which glass engine:** `<liquid-glass>` (WebGL) for every website glass element over a
+  backdrop it can paint; the CSS kit where the glass must show the page itself. Never both on
+  one element. `craft.md` §4's old "WebGL is never for ordinary controls" no longer applies.
+- **Glass beyond navigation:** the component's demos put glass on notifications and players.
+  Floating ones are fine (iOS draws them in glass); cards in the page's flow stay material.
 - **Springs vs curves:** curves for ordinary enter and exit, springs for anything touched.
   The kit's `linear()` springs are for its glass controls.
 - **Appearance switch:** websites may offer one (default: follow the system). Native Apple apps
@@ -149,7 +159,13 @@ Glass panes are part of each slide's background picture; text stays native and e
 - PDF via Chrome: name the fonts (`-apple-system` is unknown); no blurred shadows or
   transparent gradients on cards (seams in Preview). `assets/print.css` already does this.
 - A later `.btn { color }` beats a single-class tint colour; check tinted buttons in light mode.
-- `file://` previews in an app's browser may be static; serve over HTTP to run JS.
+- `file://` previews in an app's browser may be static; serve over HTTP to run JS. A
+  `<liquid-glass>` backdrop image also needs HTTP (and same origin or CORS), or it falls back
+  to the aurora.
+- `<liquid-glass>` touches `document` on import: in Next.js load it in `useEffect`, never
+  during server rendering. In JSX write `glass=""`. Pin v1.1.1, not the CDN's `@1`.
+- `[glass]` elements stay transparent: no `.glass` class, `backdrop-filter`, background or CSS
+  press `scale` on them. Menus and tooltips go outside the scene, which clips.
 
 ## 9. Before handing over
 
@@ -157,3 +173,5 @@ Glass panes are part of each slide's background picture; text stays native and e
 - `node <skill>/scripts/slop_check.mjs <folder>` on web UI (fix, or mark `slop-ok` with a reason).
 - `node <skill>/scripts/contrast.mjs "<text>" "<background>"` for any colour you introduced.
 - No glass on glass, one accent, backdrop-filter pairs in order, every number real.
+- `<liquid-glass>` pages: pressed every glass control, checked Safari as well as Chromium, and
+  checked text contrast over the lightest part of the backdrop (`references/webgl-glass.md` §8).
